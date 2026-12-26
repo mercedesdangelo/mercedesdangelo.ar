@@ -1,0 +1,1236 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "pm_admin_github_config_v1";
+  const SITE_JSON_PATH = "content/site.json";
+
+  const state = {
+    config: { owner: "", repo: "", branch: "main", token: "" },
+    connected: false,
+    data: null,
+    selectedProjectIndex: -1,
+    dirty: false,
+    pendingUploads: new Map(),
+    pendingDeletes: new Set(),
+    objectUrls: [],
+    sizeNotes: new Map(),
+  };
+
+  const els = {
+    modeBadge: document.getElementById("modeBadge"),
+    unsavedIndicator: document.getElementById("unsavedIndicator"),
+    statusBar: document.getElementById("statusBar"),
+    publishBtn: document.getElementById("publishBtn"),
+    downloadJsonBtn: document.getElementById("downloadJsonBtn"),
+    connectionDetails: document.getElementById("connectionDetails"),
+    connectionStatusText: document.getElementById("connectionStatusText"),
+    ghOwner: document.getElementById("ghOwner"),
+    ghRepo: document.getElementById("ghRepo"),
+    ghBranch: document.getElementById("ghBranch"),
+    ghToken: document.getElementById("ghToken"),
+    connectBtn: document.getElementById("connectBtn"),
+    disconnectBtn: document.getElementById("disconnectBtn"),
+    tabs: document.querySelectorAll(".tab"),
+    tabPanels: document.querySelectorAll(".tab-panel"),
+    countCovers: document.getElementById("countCovers"),
+    countProjects: document.getElementById("countProjects"),
+    coverDropZone: document.getElementById("coverDropZone"),
+    coverFileInput: document.getElementById("coverFileInput"),
+    coverGrid: document.getElementById("coverGrid"),
+    addProjectBtn: document.getElementById("addProjectBtn"),
+    projectList: document.getElementById("projectList"),
+    projectEditor: document.getElementById("projectEditor"),
+    projectEmptyState: document.getElementById("projectEmptyState"),
+    editorTitle: document.getElementById("editorTitle"),
+    deleteProjectBtn: document.getElementById("deleteProjectBtn"),
+    projName: document.getElementById("projName"),
+    projYear: document.getElementById("projYear"),
+    projTypeEs: document.getElementById("projTypeEs"),
+    projTypeEn: document.getElementById("projTypeEn"),
+    projDescEs: document.getElementById("projDescEs"),
+    projDescEn: document.getElementById("projDescEn"),
+    projIdPreview: document.getElementById("projIdPreview"),
+    projectDropZone: document.getElementById("projectDropZone"),
+    projectFileInput: document.getElementById("projectFileInput"),
+    projectImagesGrid: document.getElementById("projectImagesGrid"),
+    siteTitle: document.getElementById("siteTitle"),
+    siteBrandLabel: document.getElementById("siteBrandLabel"),
+    siteDescEs: document.getElementById("siteDescEs"),
+    siteDescEn: document.getElementById("siteDescEn"),
+    landingAboutEs: document.getElementById("landingAboutEs"),
+    landingAboutEn: document.getElementById("landingAboutEn"),
+    infoAboutTitleEs: document.getElementById("infoAboutTitleEs"),
+    infoAboutTitleEn: document.getElementById("infoAboutTitleEn"),
+    infoAboutBodyEs: document.getElementById("infoAboutBodyEs"),
+    infoAboutBodyEn: document.getElementById("infoAboutBodyEn"),
+    infoBioTitleEs: document.getElementById("infoBioTitleEs"),
+    infoBioTitleEn: document.getElementById("infoBioTitleEn"),
+    infoBioBodyEs: document.getElementById("infoBioBodyEs"),
+    infoBioBodyEn: document.getElementById("infoBioBodyEn"),
+    infoMethTitleEs: document.getElementById("infoMethTitleEs"),
+    infoMethTitleEn: document.getElementById("infoMethTitleEn"),
+    infoMethBodyEs: document.getElementById("infoMethBodyEs"),
+    infoMethBodyEn: document.getElementById("infoMethBodyEn"),
+    infoServTitleEs: document.getElementById("infoServTitleEs"),
+    infoServTitleEn: document.getElementById("infoServTitleEn"),
+    infoServItemsEs: document.getElementById("infoServItemsEs"),
+    infoServItemsEn: document.getElementById("infoServItemsEn"),
+    contactEmailInput: document.getElementById("contactEmailInput"),
+    contactIgHandleInput: document.getElementById("contactIgHandleInput"),
+    contactIgUrlInput: document.getElementById("contactIgUrlInput"),
+    contactNoteEs: document.getElementById("contactNoteEs"),
+    contactNoteEn: document.getElementById("contactNoteEn"),
+  };
+
+  /* ===========================
+     UI & LOCALIZATION HELPERS
+     =========================== */
+
+  function getLocalized(val, lang) {
+    if (!val) return "";
+    if (typeof val === "string") return lang === "es" ? val : "";
+    if (typeof val === "object") return val[lang] || "";
+    return String(val);
+  }
+
+  function ensureLocalized(parent, key) {
+    if (!parent[key] || typeof parent[key] === "string") {
+      const prev = typeof parent[key] === "string" ? parent[key] : "";
+      parent[key] = { es: prev, en: "" };
+    }
+    return parent[key];
+  }
+
+  function ensureObj(parent, key) {
+    if (!parent[key] || typeof parent[key] !== "object") {
+      parent[key] = {};
+    }
+    return parent[key];
+  }
+
+  function splitLines(val) {
+    return val
+      .split(/\n/)
+      .map((line) => line.replace(/^\s*[-•]\s*/, "").trim())
+      .filter(Boolean);
+  }
+
+  function setStatus(msg, type = "info") {
+    if (!msg) {
+      els.statusBar.hidden = true;
+      els.statusBar.textContent = "";
+      return;
+    }
+    els.statusBar.textContent = msg;
+    els.statusBar.className = `status-bar is-${type}`;
+    els.statusBar.hidden = false;
+  }
+
+  function setDirty(flag) {
+    state.dirty = flag;
+    els.unsavedIndicator.hidden = !flag;
+    updatePublishButton();
+  }
+
+  function updatePublishButton() {
+    els.publishBtn.disabled = !(state.connected && state.dirty && state.data);
+  }
+
+  function updateModeBadge() {
+    if (state.connected) {
+      els.modeBadge.textContent = "Conectado a GitHub";
+      els.modeBadge.className = "badge is-connected";
+      els.connectionStatusText.textContent = `${state.config.owner}/${state.config.repo} (${state.config.branch})`;
+    } else {
+      els.modeBadge.textContent = "Modo local / Vista previa";
+      els.modeBadge.className = "badge is-local";
+      els.connectionStatusText.textContent = "Modo local / vista previa (sin token)";
+    }
+    updatePublishButton();
+  }
+
+  function slugify(str) {
+    return (
+      (str || "proyecto")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "proyecto"
+    );
+  }
+
+  function uniqueId(base, existingIds) {
+    const clean = slugify(base);
+    if (!existingIds.includes(clean)) return clean;
+    let i = 2;
+    while (existingIds.includes(`${clean}-${i}`)) i += 1;
+    return `${clean}-${i}`;
+  }
+
+  function formatKb(bytes) {
+    if (bytes >= 1024 * 1024) {
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  function resolvePreviewUrl(src) {
+    if (!src) return "";
+    if (state.pendingUploads.has(src)) {
+      return state.pendingUploads.get(src).previewUrl;
+    }
+    return `../${src}`;
+  }
+
+  /* ===========================
+     CONFIG STORAGE
+     =========================== */
+
+  function loadConfig() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.config = {
+          owner: (parsed.owner || "").trim(),
+          repo: (parsed.repo || "").trim(),
+          branch: (parsed.branch || "main").trim() || "main",
+          token: (parsed.token || "").trim(),
+        };
+      }
+    } catch {
+      // Ignore invalid localStorage
+    }
+    els.ghOwner.value = state.config.owner;
+    els.ghRepo.value = state.config.repo;
+    els.ghBranch.value = state.config.branch;
+    els.ghToken.value = state.config.token;
+  }
+
+  function saveConfig() {
+    state.config = {
+      owner: els.ghOwner.value.trim(),
+      repo: els.ghRepo.value.trim(),
+      branch: els.ghBranch.value.trim() || "main",
+      token: els.ghToken.value.trim(),
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
+  }
+
+  function clearConfig() {
+    state.config = { owner: "", repo: "", branch: "main", token: "" };
+    state.connected = false;
+    window.localStorage.removeItem(STORAGE_KEY);
+    els.ghOwner.value = "";
+    els.ghRepo.value = "";
+    els.ghBranch.value = "main";
+    els.ghToken.value = "";
+    updateModeBadge();
+  }
+
+  /* ===========================
+     IMAGE OPTIMIZATION (CANVAS)
+     =========================== */
+
+  function canvasSupportsWebP() {
+    const c = document.createElement("canvas");
+    c.width = 1;
+    c.height = 1;
+    return c.toDataURL("image/webp").startsWith("data:image/webp");
+  }
+
+  const HAS_WEBP = canvasSupportsWebP();
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error(`No se pudo leer la imagen ${file.name}`));
+      };
+      img.src = url;
+    });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        resolve(res.split(",")[1] || "");
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function optimizeImageFile(file, { maxHeight = null, maxWidth = null, quality = 0.85 } = {}) {
+    const img = await loadImageFromFile(file);
+    let targetW = img.naturalWidth;
+    let targetH = img.naturalHeight;
+
+    if (maxHeight && targetH > maxHeight) {
+      const ratio = maxHeight / targetH;
+      targetH = maxHeight;
+      targetW = Math.round(targetW * ratio);
+    }
+    if (maxWidth && targetW > maxWidth) {
+      const ratio = maxWidth / targetW;
+      targetW = maxWidth;
+      targetH = Math.round(targetH * ratio);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const mimeType = HAS_WEBP ? "image/webp" : "image/jpeg";
+    const ext = HAS_WEBP ? "webp" : "jpg";
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeType, quality));
+    if (!blob) throw new Error("Error al comprimir la imagen");
+
+    const base64 = await blobToBase64(blob);
+    const previewUrl = URL.createObjectURL(blob);
+    state.objectUrls.push(previewUrl);
+
+    return {
+      width: targetW,
+      height: targetH,
+      origSize: file.size,
+      optSize: blob.size,
+      mimeType,
+      ext,
+      base64,
+      previewUrl,
+    };
+  }
+
+  /* ===========================
+     GITHUB API
+     =========================== */
+
+  async function ghRequest(path, options = {}) {
+    const { owner, repo, token } = state.config;
+    const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}${path}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: options.accept || "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.headers || {}),
+    };
+    if (options.body && !headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json";
+    }
+    const res = await fetch(url, {
+      method: options.method || "GET",
+      headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const errJson = await res.json();
+        detail = errJson.message || "";
+      } catch {
+        detail = await res.text();
+      }
+      throw new Error(`GitHub API (${res.status}): ${detail || res.statusText}`);
+    }
+    if (options.raw) return res.text();
+    return res.json();
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  async function connectAndLoadFromGitHub({ silent = false } = {}) {
+    saveConfig();
+    const { owner, repo, branch, token } = state.config;
+    if (!owner || !repo || !token) {
+      setStatus("Completá usuario, repositorio y token de GitHub para conectarte.", "error");
+      return false;
+    }
+
+    if (!silent) setStatus("Conectando con GitHub y cargando content/site.json…", "info");
+
+    try {
+      await ghRequest("");
+      const rawText = await ghRequest(`/contents/${SITE_JSON_PATH}?ref=${encodeURIComponent(branch)}`, {
+        accept: "application/vnd.github.raw+json",
+        raw: true,
+      });
+      const parsed = JSON.parse(rawText);
+      state.data = parsed;
+      state.connected = true;
+      state.pendingUploads.clear();
+      state.pendingDeletes.clear();
+      state.sizeNotes.clear();
+      state.selectedProjectIndex = parsed.projects && parsed.projects.length ? 0 : -1;
+      setDirty(false);
+      updateModeBadge();
+      renderAll();
+      setStatus("Conectado a GitHub. Contenido cargado correctamente.", "success");
+      els.connectionDetails.open = false;
+      return true;
+    } catch (err) {
+      state.connected = false;
+      updateModeBadge();
+      setStatus(`No se pudo conectar: ${err.message}`, "error");
+      return false;
+    }
+  }
+
+  async function loadLocalSiteJson() {
+    setStatus("Cargando vista previa local…", "info");
+    try {
+      const res = await fetch(`../${SITE_JSON_PATH}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.data = await res.json();
+      state.selectedProjectIndex = state.data.projects && state.data.projects.length ? 0 : -1;
+      setDirty(false);
+      updateModeBadge();
+      renderAll();
+      setStatus("", "info");
+    } catch (err) {
+      setStatus(`No se pudo cargar ../${SITE_JSON_PATH}: ${err.message}`, "error");
+    }
+  }
+
+  async function publishToGitHub() {
+    if (!state.connected || !state.data) return;
+    const { branch } = state.config;
+
+    els.publishBtn.disabled = true;
+    setStatus("Preparando commit en GitHub…", "info");
+
+    try {
+      const refData = await ghRequest(`/git/ref/heads/${encodeURIComponent(branch)}`);
+      const latestCommitSha = refData.object.sha;
+
+      const commitData = await ghRequest(`/git/commits/${latestCommitSha}`);
+      const baseTreeSha = commitData.tree.sha;
+
+      const treeEntries = [];
+      const uploads = Array.from(state.pendingUploads.entries());
+      for (let i = 0; i < uploads.length; i += 1) {
+        const [path, upload] = uploads[i];
+        setStatus(`Subiendo imagen ${i + 1} de ${uploads.length}…`, "info");
+        const blob = await ghRequest("/git/blobs", {
+          method: "POST",
+          body: {
+            content: upload.base64,
+            encoding: "base64",
+          },
+        });
+        treeEntries.push({
+          path,
+          mode: "100644",
+          type: "blob",
+          sha: blob.sha,
+        });
+      }
+
+      setStatus("Guardando content/site.json…", "info");
+      const jsonText = JSON.stringify(state.data, null, 2) + "\n";
+      const jsonBlob = await ghRequest("/git/blobs", {
+        method: "POST",
+        body: {
+          content: utf8ToBase64(jsonText),
+          encoding: "base64",
+        },
+      });
+      treeEntries.push({
+        path: SITE_JSON_PATH,
+        mode: "100644",
+        type: "blob",
+        sha: jsonBlob.sha,
+      });
+
+      for (const delPath of state.pendingDeletes) {
+        if (!state.pendingUploads.has(delPath)) {
+          treeEntries.push({
+            path: delPath,
+            mode: "100644",
+            type: "blob",
+            sha: null,
+          });
+        }
+      }
+
+      setStatus("Aplicando cambios en el repositorio…", "info");
+      const newTree = await ghRequest("/git/trees", {
+        method: "POST",
+        body: {
+          base_tree: baseTreeSha,
+          tree: treeEntries,
+        },
+      });
+
+      const commitMessage = `Actualizar contenido desde panel admin (${new Date().toISOString().slice(0, 10)})`;
+      const newCommit = await ghRequest("/git/commits", {
+        method: "POST",
+        body: {
+          message: commitMessage,
+          tree: newTree.sha,
+          parents: [latestCommitSha],
+        },
+      });
+
+      await ghRequest(`/git/refs/heads/${encodeURIComponent(branch)}`, {
+        method: "PATCH",
+        body: {
+          sha: newCommit.sha,
+        },
+      });
+
+      state.pendingUploads.clear();
+      state.pendingDeletes.clear();
+      state.sizeNotes.clear();
+      setDirty(false);
+      renderAll();
+      setStatus(
+        "¡Cambios publicados! Tu sitio mercedesdangelo.ar se actualizará automáticamente en ~1 minuto.",
+        "success"
+      );
+    } catch (err) {
+      setStatus(`Error al publicar cambios: ${err.message}`, "error");
+      updatePublishButton();
+    }
+  }
+
+  function downloadSiteJson() {
+    if (!state.data) return;
+    const text = JSON.stringify(state.data, null, 2) + "\n";
+    const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "site.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus("Archivo site.json descargado.", "success");
+  }
+
+  /* ===========================
+     DELETE TRACKING
+     =========================== */
+
+  function scheduleImageRemoval(imgObj) {
+    if (!imgObj) return;
+    [imgObj.src, imgObj.avif].filter(Boolean).forEach((p) => {
+      if (state.pendingUploads.has(p)) {
+        state.pendingUploads.delete(p);
+      } else {
+        state.pendingDeletes.add(p);
+      }
+    });
+  }
+
+  /* ===========================
+     RENDER: PORTADAS
+     =========================== */
+
+  function renderCovers() {
+    const covers = (state.data && state.data.covers) || [];
+    els.countCovers.textContent = String(covers.length);
+
+    const frag = document.createDocumentFragment();
+    covers.forEach((cover, index) => {
+      const card = document.createElement("div");
+      card.className = "media-card";
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "media-thumb-wrap";
+
+      const img = document.createElement("img");
+      img.src = resolvePreviewUrl(cover.src);
+      img.alt = cover.alt || "";
+      img.loading = "lazy";
+      thumbWrap.appendChild(img);
+
+      if (state.pendingUploads.has(cover.src)) {
+        const badge = document.createElement("span");
+        badge.className = "media-new-badge";
+        badge.textContent = "Nueva";
+        thumbWrap.appendChild(badge);
+      }
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "media-remove-btn";
+      removeBtn.title = "Eliminar portada";
+      removeBtn.innerHTML = "&times;";
+      removeBtn.addEventListener("click", () => {
+        if (!window.confirm(`¿Eliminar "${cover.alt || cover.id}" de las portadas?`)) return;
+        scheduleImageRemoval(cover);
+        state.data.covers.splice(index, 1);
+        setDirty(true);
+        renderCovers();
+      });
+      thumbWrap.appendChild(removeBtn);
+
+      const meta = document.createElement("div");
+      meta.className = "media-meta";
+
+      const altInput = document.createElement("input");
+      altInput.type = "text";
+      altInput.value = cover.alt || "";
+      altInput.placeholder = "Texto alternativo";
+      altInput.addEventListener("input", () => {
+        cover.alt = altInput.value;
+        setDirty(true);
+      });
+      meta.appendChild(altInput);
+
+      const note = state.sizeNotes.get(cover.src);
+      if (note) {
+        const sizeEl = document.createElement("div");
+        sizeEl.className = "media-size-note";
+        sizeEl.textContent = note;
+        meta.appendChild(sizeEl);
+      }
+
+      card.append(thumbWrap, meta);
+      frag.appendChild(card);
+    });
+
+    els.coverGrid.replaceChildren(frag);
+  }
+
+  async function handleCoverUpload(fileList) {
+    if (!state.data || !fileList.length) return;
+    const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+    if (!files.length) return;
+
+    setStatus(`Optimizando ${files.length} portada(s)…`, "info");
+
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
+      try {
+        const opt = await optimizeImageFile(file, { maxHeight: 1600, quality: 0.85 });
+        const stamp = `${Date.now().toString(36)}-${i}`;
+        const id = `portada-${stamp}`;
+        const src = `assets/portadas/${id}.${opt.ext}`;
+
+        state.pendingUploads.set(src, {
+          base64: opt.base64,
+          previewUrl: opt.previewUrl,
+          mimeType: opt.mimeType,
+        });
+        state.sizeNotes.set(src, `${formatKb(opt.origSize)} → ${formatKb(opt.optSize)}`);
+        state.data.covers.unshift({
+          id,
+          src,
+          width: opt.width,
+          height: opt.height,
+          alt: file.name.replace(/\.[^.]+$/, ""),
+        });
+      } catch (err) {
+        setStatus(`Error procesando ${file.name}: ${err.message}`, "error");
+        return;
+      }
+    }
+
+    setDirty(true);
+    renderCovers();
+    setStatus(`${files.length} portada(s) agregada(s) y optimizada(s). Recordá publicar los cambios.`, "success");
+  }
+
+  /* ===========================
+     RENDER: TRABAJOS
+     =========================== */
+
+  function renderProjectList() {
+    const projects = (state.data && state.data.projects) || [];
+    els.countProjects.textContent = String(projects.length);
+
+    const frag = document.createDocumentFragment();
+    projects.forEach((proj, index) => {
+      const item = document.createElement("div");
+      item.className = "project-list-item";
+      if (index === state.selectedProjectIndex) item.classList.add("is-selected");
+
+      const info = document.createElement("div");
+      info.className = "project-item-info";
+      info.addEventListener("click", () => {
+        state.selectedProjectIndex = index;
+        renderProjectList();
+        renderProjectEditor();
+      });
+
+      const title = document.createElement("div");
+      title.className = "project-item-title";
+      title.textContent = proj.name || "(Sin nombre)";
+
+      const sub = document.createElement("div");
+      sub.className = "project-item-sub";
+      const imgCount = (proj.images || []).length;
+      const typeEs = getLocalized(proj.type, "es") || "—";
+      sub.textContent = `${typeEs} · ${proj.year || "—"} · ${imgCount} img`;
+
+      info.append(title, sub);
+
+      const controls = document.createElement("div");
+      controls.className = "project-item-controls";
+
+      const upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "btn btn-xs";
+      upBtn.title = "Subir";
+      upBtn.innerHTML = "&uarr;";
+      upBtn.disabled = index === 0;
+      upBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        [projects[index - 1], projects[index]] = [projects[index], projects[index - 1]];
+        if (state.selectedProjectIndex === index) state.selectedProjectIndex = index - 1;
+        else if (state.selectedProjectIndex === index - 1) state.selectedProjectIndex = index;
+        setDirty(true);
+        renderProjectList();
+      });
+
+      const downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "btn btn-xs";
+      downBtn.title = "Bajar";
+      downBtn.innerHTML = "&darr;";
+      downBtn.disabled = index === projects.length - 1;
+      downBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        [projects[index + 1], projects[index]] = [projects[index], projects[index + 1]];
+        if (state.selectedProjectIndex === index) state.selectedProjectIndex = index + 1;
+        else if (state.selectedProjectIndex === index + 1) state.selectedProjectIndex = index;
+        setDirty(true);
+        renderProjectList();
+      });
+
+      controls.append(upBtn, downBtn);
+      item.append(info, controls);
+      frag.appendChild(item);
+    });
+
+    els.projectList.replaceChildren(frag);
+  }
+
+  function renderProjectImagesGrid(proj) {
+    const images = proj.images || [];
+    const frag = document.createDocumentFragment();
+
+    images.forEach((imgData, idx) => {
+      const card = document.createElement("div");
+      card.className = "media-card";
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "media-thumb-wrap";
+
+      const img = document.createElement("img");
+      img.src = resolvePreviewUrl(imgData.src);
+      img.alt = imgData.alt || "";
+      img.loading = "lazy";
+      thumbWrap.appendChild(img);
+
+      if (state.pendingUploads.has(imgData.src)) {
+        const badge = document.createElement("span");
+        badge.className = "media-new-badge";
+        badge.textContent = "Nueva";
+        thumbWrap.appendChild(badge);
+      }
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "media-remove-btn";
+      removeBtn.title = "Eliminar imagen";
+      removeBtn.innerHTML = "&times;";
+      removeBtn.addEventListener("click", () => {
+        scheduleImageRemoval(imgData);
+        proj.images.splice(idx, 1);
+        setDirty(true);
+        renderProjectList();
+        renderProjectImagesGrid(proj);
+      });
+      thumbWrap.appendChild(removeBtn);
+
+      const meta = document.createElement("div");
+      meta.className = "media-meta";
+
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "media-actions-row";
+
+      const orderLabel = document.createElement("span");
+      orderLabel.className = "media-size-note";
+      const dims = imgData.width && imgData.height ? ` · ${imgData.width}×${imgData.height}` : "";
+      orderLabel.textContent = `#${idx + 1}${dims}`;
+
+      const arrows = document.createElement("div");
+      arrows.style.display = "flex";
+      arrows.style.gap = "3px";
+
+      const leftBtn = document.createElement("button");
+      leftBtn.type = "button";
+      leftBtn.className = "btn btn-xs";
+      leftBtn.title = "Mover antes";
+      leftBtn.innerHTML = "&larr;";
+      leftBtn.disabled = idx === 0;
+      leftBtn.addEventListener("click", () => {
+        [proj.images[idx - 1], proj.images[idx]] = [proj.images[idx], proj.images[idx - 1]];
+        setDirty(true);
+        renderProjectImagesGrid(proj);
+      });
+
+      const rightBtn = document.createElement("button");
+      rightBtn.type = "button";
+      rightBtn.className = "btn btn-xs";
+      rightBtn.title = "Mover después";
+      rightBtn.innerHTML = "&rarr;";
+      rightBtn.disabled = idx === images.length - 1;
+      rightBtn.addEventListener("click", () => {
+        [proj.images[idx + 1], proj.images[idx]] = [proj.images[idx], proj.images[idx + 1]];
+        setDirty(true);
+        renderProjectImagesGrid(proj);
+      });
+
+      arrows.append(leftBtn, rightBtn);
+      actionsRow.append(orderLabel, arrows);
+      meta.appendChild(actionsRow);
+
+      const note = state.sizeNotes.get(imgData.src);
+      if (note) {
+        const sizeEl = document.createElement("div");
+        sizeEl.className = "media-size-note";
+        sizeEl.textContent = note;
+        meta.appendChild(sizeEl);
+      }
+
+      card.append(thumbWrap, meta);
+      frag.appendChild(card);
+    });
+
+    els.projectImagesGrid.replaceChildren(frag);
+  }
+
+  function renderProjectEditor() {
+    const projects = (state.data && state.data.projects) || [];
+    const proj = projects[state.selectedProjectIndex];
+    if (!proj) {
+      els.projectEditor.hidden = true;
+      els.projectEmptyState.hidden = false;
+      return;
+    }
+
+    els.projectEditor.hidden = false;
+    els.projectEmptyState.hidden = true;
+    els.editorTitle.textContent = proj.name || "Nuevo proyecto";
+    els.projName.value = proj.name || "";
+    els.projYear.value = proj.year || "";
+    els.projTypeEs.value = getLocalized(proj.type, "es");
+    els.projTypeEn.value = getLocalized(proj.type, "en");
+    els.projDescEs.value = getLocalized(proj.description, "es");
+    els.projDescEn.value = getLocalized(proj.description, "en");
+    els.projIdPreview.textContent = `#trabajos/${proj.id}`;
+    renderProjectImagesGrid(proj);
+  }
+
+  async function handleProjectImagesUpload(fileList) {
+    const projects = (state.data && state.data.projects) || [];
+    const proj = projects[state.selectedProjectIndex];
+    if (!proj || !fileList.length) return;
+
+    const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+    if (!files.length) return;
+
+    setStatus(`Optimizando ${files.length} imagen(es) en alta calidad para ${proj.name}…`, "info");
+    if (!Array.isArray(proj.images)) proj.images = [];
+
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
+      try {
+        // High quality for Retina project display (maxWidth 1800px, quality 0.90)
+        const opt = await optimizeImageFile(file, { maxWidth: 1800, quality: 0.9 });
+        const stamp = `${Date.now().toString(36)}-${i}`;
+        const src = `assets/proyectos/${proj.id}/${stamp}.${opt.ext}`;
+
+        state.pendingUploads.set(src, {
+          base64: opt.base64,
+          previewUrl: opt.previewUrl,
+          mimeType: opt.mimeType,
+        });
+        state.sizeNotes.set(src, `${formatKb(opt.origSize)} → ${formatKb(opt.optSize)}`);
+        proj.images.push({
+          src,
+          width: opt.width,
+          height: opt.height,
+          alt: `${proj.name} — ${file.name.replace(/\.[^.]+$/, "")}`,
+        });
+      } catch (err) {
+        setStatus(`Error procesando ${file.name}: ${err.message}`, "error");
+        return;
+      }
+    }
+
+    setDirty(true);
+    renderProjectList();
+    renderProjectImagesGrid(proj);
+    setStatus(`${files.length} imagen(es) agregada(s) a ${proj.name}. Recordá publicar los cambios.`, "success");
+  }
+
+  /* ===========================
+     RENDER: TEXTOS & CONTACTO
+     =========================== */
+
+  function renderTextos() {
+    if (!state.data) return;
+    const site = state.data.site || {};
+    const landing = state.data.landing || {};
+    const info = state.data.info || {};
+
+    els.siteTitle.value = site.title || "";
+    els.siteBrandLabel.value = site.brandLabel || "";
+    els.siteDescEs.value = getLocalized(site.description, "es");
+    els.siteDescEn.value = getLocalized(site.description, "en");
+
+    els.landingAboutEs.value = getLocalized(landing.about, "es");
+    els.landingAboutEn.value = getLocalized(landing.about, "en");
+
+    const about = info.about || {};
+    els.infoAboutTitleEs.value = getLocalized(about.title, "es") || "Info";
+    els.infoAboutTitleEn.value = getLocalized(about.title, "en") || "Info";
+    els.infoAboutBodyEs.value = getLocalized(about.body, "es");
+    els.infoAboutBodyEn.value = getLocalized(about.body, "en");
+
+    const bio = info.bio || {};
+    els.infoBioTitleEs.value = getLocalized(bio.title, "es") || "Mercedes D’Angelo";
+    els.infoBioTitleEn.value = getLocalized(bio.title, "en") || "Mercedes D’Angelo";
+    els.infoBioBodyEs.value = getLocalized(bio.body, "es");
+    els.infoBioBodyEn.value = getLocalized(bio.body, "en");
+
+    const meth = info.methodology || {};
+    els.infoMethTitleEs.value = getLocalized(meth.title, "es") || "Metodología";
+    els.infoMethTitleEn.value = getLocalized(meth.title, "en") || "Methodology";
+    els.infoMethBodyEs.value = getLocalized(meth.body, "es");
+    els.infoMethBodyEn.value = getLocalized(meth.body, "en");
+
+    const serv = info.services || {};
+    els.infoServTitleEs.value = getLocalized(serv.title, "es") || "Servicios";
+    els.infoServTitleEn.value = getLocalized(serv.title, "en") || "Services";
+    const itemsEs = serv.items && Array.isArray(serv.items.es) ? serv.items.es : [];
+    const itemsEn = serv.items && Array.isArray(serv.items.en) ? serv.items.en : [];
+    els.infoServItemsEs.value = itemsEs.join("\n");
+    els.infoServItemsEn.value = itemsEn.join("\n");
+  }
+
+  function renderContacto() {
+    if (!state.data) return;
+    const c = state.data.contact || {};
+    els.contactEmailInput.value = c.email || "";
+    els.contactIgHandleInput.value = c.instagramHandle || "";
+    els.contactIgUrlInput.value = c.instagramUrl || "";
+    els.contactNoteEs.value = getLocalized(c.note, "es");
+    els.contactNoteEn.value = getLocalized(c.note, "en");
+  }
+
+  function renderAll() {
+    if (!state.data) return;
+    renderCovers();
+    renderProjectList();
+    renderProjectEditor();
+    renderTextos();
+    renderContacto();
+  }
+
+  /* ===========================
+     DROP ZONE WIRING
+     =========================== */
+
+  function wireDropZone(zone, input, onFiles) {
+    zone.addEventListener("click", () => input.click());
+    zone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        input.click();
+      }
+    });
+    input.addEventListener("change", () => {
+      if (input.files && input.files.length) {
+        onFiles(input.files);
+        input.value = "";
+      }
+    });
+    zone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      zone.classList.add("is-dragover");
+    });
+    zone.addEventListener("dragleave", () => zone.classList.remove("is-dragover"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("is-dragover");
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        onFiles(e.dataTransfer.files);
+      }
+    });
+  }
+
+  /* ===========================
+     EVENTS & INIT
+     =========================== */
+
+  function bindEvents() {
+    els.tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.tab;
+        els.tabs.forEach((t) => {
+          const active = t.dataset.tab === key;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        els.tabPanels.forEach((panel) => {
+          const active = panel.id === `tab-${key}`;
+          panel.classList.toggle("is-active", active);
+          panel.hidden = !active;
+        });
+      });
+    });
+
+    els.connectBtn.addEventListener("click", () => connectAndLoadFromGitHub());
+    els.disconnectBtn.addEventListener("click", () => {
+      clearConfig();
+      setStatus("Token eliminado del navegador. Seguís en modo local / vista previa.", "info");
+    });
+    els.publishBtn.addEventListener("click", publishToGitHub);
+    els.downloadJsonBtn.addEventListener("click", downloadSiteJson);
+
+    wireDropZone(els.coverDropZone, els.coverFileInput, handleCoverUpload);
+
+    els.addProjectBtn.addEventListener("click", () => {
+      if (!state.data) return;
+      if (!Array.isArray(state.data.projects)) state.data.projects = [];
+      const existing = state.data.projects.map((p) => p.id);
+      const id = uniqueId("nuevo-proyecto", existing);
+      state.data.projects.unshift({
+        id,
+        name: "Nuevo proyecto",
+        type: { es: "Identidad", en: "Identity" },
+        year: String(new Date().getFullYear()),
+        description: { es: "", en: "" },
+        images: [],
+      });
+      state.selectedProjectIndex = 0;
+      setDirty(true);
+      renderProjectList();
+      renderProjectEditor();
+      els.projName.focus();
+      els.projName.select();
+    });
+
+    els.deleteProjectBtn.addEventListener("click", () => {
+      const projects = (state.data && state.data.projects) || [];
+      const proj = projects[state.selectedProjectIndex];
+      if (!proj) return;
+      if (!window.confirm(`¿Eliminar el proyecto "${proj.name}" y todas sus imágenes?`)) return;
+      (proj.images || []).forEach(scheduleImageRemoval);
+      projects.splice(state.selectedProjectIndex, 1);
+      state.selectedProjectIndex = projects.length ? Math.min(state.selectedProjectIndex, projects.length - 1) : -1;
+      setDirty(true);
+      renderProjectList();
+      renderProjectEditor();
+    });
+
+    const getActiveProj = () => {
+      const projects = (state.data && state.data.projects) || [];
+      return projects[state.selectedProjectIndex] || null;
+    };
+
+    els.projName.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      proj.name = els.projName.value;
+      els.editorTitle.textContent = proj.name || "Nuevo proyecto";
+      setDirty(true);
+      renderProjectList();
+    });
+    els.projYear.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      proj.year = els.projYear.value;
+      setDirty(true);
+      renderProjectList();
+    });
+    els.projTypeEs.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      ensureLocalized(proj, "type").es = els.projTypeEs.value;
+      setDirty(true);
+      renderProjectList();
+    });
+    els.projTypeEn.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      ensureLocalized(proj, "type").en = els.projTypeEn.value;
+      setDirty(true);
+    });
+    els.projDescEs.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      ensureLocalized(proj, "description").es = els.projDescEs.value;
+      setDirty(true);
+    });
+    els.projDescEn.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      ensureLocalized(proj, "description").en = els.projDescEn.value;
+      setDirty(true);
+    });
+
+    wireDropZone(els.projectDropZone, els.projectFileInput, handleProjectImagesUpload);
+
+    // Textos — Site meta
+    els.siteTitle.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "site").title = els.siteTitle.value;
+      setDirty(true);
+    });
+    els.siteBrandLabel.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "site").brandLabel = els.siteBrandLabel.value;
+      setDirty(true);
+    });
+    els.siteDescEs.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(state.data, "site"), "description").es = els.siteDescEs.value;
+      setDirty(true);
+    });
+    els.siteDescEn.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(state.data, "site"), "description").en = els.siteDescEn.value;
+      setDirty(true);
+    });
+
+    // Textos — Landing about
+    els.landingAboutEs.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(state.data, "landing"), "about").es = els.landingAboutEs.value;
+      setDirty(true);
+    });
+    els.landingAboutEn.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(state.data, "landing"), "about").en = els.landingAboutEn.value;
+      setDirty(true);
+    });
+
+    // Textos — Info 4 sections
+    const bindInfoPair = (sectionKey, titleEl, bodyEl, lang) => {
+      titleEl.addEventListener("input", () => {
+        if (!state.data) return;
+        const sec = ensureObj(ensureObj(state.data, "info"), sectionKey);
+        ensureLocalized(sec, "title")[lang] = titleEl.value;
+        setDirty(true);
+      });
+      bodyEl.addEventListener("input", () => {
+        if (!state.data) return;
+        const sec = ensureObj(ensureObj(state.data, "info"), sectionKey);
+        ensureLocalized(sec, "body")[lang] = bodyEl.value;
+        setDirty(true);
+      });
+    };
+
+    bindInfoPair("about", els.infoAboutTitleEs, els.infoAboutBodyEs, "es");
+    bindInfoPair("about", els.infoAboutTitleEn, els.infoAboutBodyEn, "en");
+    bindInfoPair("bio", els.infoBioTitleEs, els.infoBioBodyEs, "es");
+    bindInfoPair("bio", els.infoBioTitleEn, els.infoBioBodyEn, "en");
+    bindInfoPair("methodology", els.infoMethTitleEs, els.infoMethBodyEs, "es");
+    bindInfoPair("methodology", els.infoMethTitleEn, els.infoMethBodyEn, "en");
+
+    els.infoServTitleEs.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(ensureObj(state.data, "info"), "services"), "title").es = els.infoServTitleEs.value;
+      setDirty(true);
+    });
+    els.infoServTitleEn.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(ensureObj(state.data, "info"), "services"), "title").en = els.infoServTitleEn.value;
+      setDirty(true);
+    });
+    els.infoServItemsEs.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(ensureObj(ensureObj(state.data, "info"), "services"), "items").es = splitLines(els.infoServItemsEs.value);
+      setDirty(true);
+    });
+    els.infoServItemsEn.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(ensureObj(ensureObj(state.data, "info"), "services"), "items").en = splitLines(els.infoServItemsEn.value);
+      setDirty(true);
+    });
+
+    // Contacto
+    els.contactEmailInput.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "contact").email = els.contactEmailInput.value.trim();
+      setDirty(true);
+    });
+    els.contactIgHandleInput.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "contact").instagramHandle = els.contactIgHandleInput.value.trim();
+      setDirty(true);
+    });
+    els.contactIgUrlInput.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "contact").instagramUrl = els.contactIgUrlInput.value.trim();
+      setDirty(true);
+    });
+    els.contactNoteEs.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(state.data, "contact"), "note").es = els.contactNoteEs.value;
+      setDirty(true);
+    });
+    els.contactNoteEn.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureLocalized(ensureObj(state.data, "contact"), "note").en = els.contactNoteEn.value;
+      setDirty(true);
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (state.dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+  }
+
+  async function init() {
+    loadConfig();
+    bindEvents();
+    updateModeBadge();
+
+    if (state.config.owner && state.config.repo && state.config.token) {
+      const ok = await connectAndLoadFromGitHub({ silent: true });
+      if (!ok) {
+        await loadLocalSiteJson();
+      }
+    } else {
+      await loadLocalSiteJson();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

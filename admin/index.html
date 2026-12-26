@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Mercedes D'Angelo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../" class="brand-link" title="Volver al sitio">&larr; Mercedes D'Angelo</a>
+      <span class="topbar-divider">/</span>
+      <span class="topbar-title">Panel de edición</span>
+      <span id="modeBadge" class="badge">Cargando…</span>
+    </div>
+    <div class="topbar-right">
+      <span id="unsavedIndicator" class="unsaved-pill" hidden>Cambios sin guardar</span>
+      <button type="button" id="downloadJsonBtn" class="btn btn-ghost">Descargar site.json</button>
+      <button type="button" id="publishBtn" class="btn btn-primary" disabled>Publicar cambios en GitHub</button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="status-bar" role="status" aria-live="polite" hidden></div>
+
+  <main class="container">
+    <!-- GitHub Connection Accordion -->
+    <section class="card connection-card" aria-label="Conexión con GitHub">
+      <details id="connectionDetails">
+        <summary class="connection-summary">
+          <span>Conexión con GitHub</span>
+          <span id="connectionStatusText" class="muted-text">Modo local / vista previa (sin token)</span>
+        </summary>
+        <div class="connection-body">
+          <div class="form-grid-3">
+            <label class="field">
+              <span>Usuario / Organización</span>
+              <input type="text" id="ghOwner" placeholder="ej. mercedesdangelo" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Repositorio</span>
+              <input type="text" id="ghRepo" placeholder="ej. mercedesdangelo.ar" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Rama</span>
+              <input type="text" id="ghBranch" value="main" placeholder="main" autocomplete="off">
+            </label>
+          </div>
+          <label class="field">
+            <span>GitHub Personal Access Token (Fine-grained)</span>
+            <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off">
+          </label>
+          <p class="help-text">El token se guarda únicamente en este navegador (<code>localStorage</code>) y nunca se sube al repositorio.</p>
+          <div class="connection-actions">
+            <button type="button" id="connectBtn" class="btn btn-primary">Probar conexión y cargar contenido</button>
+            <button type="button" id="disconnectBtn" class="btn btn-ghost">Desconectar / limpiar token</button>
+          </div>
+
+          <details class="token-guide">
+            <summary>¿Cómo obtener tu token de GitHub en 1 minuto?</summary>
+            <ol>
+              <li>Ingresá a GitHub → tu foto de perfil (arriba a la derecha) → <strong>Settings</strong>.</li>
+              <li>En el menú lateral izquierdo, al final, entrá en <strong>Developer settings</strong>.</li>
+              <li>Abrí <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+              <li>Poné un nombre (ej. <code>Portfolio Mercedes</code>) y elegí el vencimiento deseado.</li>
+              <li>En <strong>Repository access</strong>, elegí <strong>Only select repositories</strong> y seleccioná tu repositorio.</li>
+              <li>En <strong>Permissions → Repository permissions</strong>, buscá <strong>Contents</strong> y elegí <strong>Read and write</strong>.</li>
+              <li>Hacé clic en <strong>Generate token</strong>, copialo y pegalo arriba.</li>
+            </ol>
+          </details>
+        </div>
+      </details>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Secciones de edición">
+      <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="portadas">
+        Portadas (Landing) <span id="countCovers" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="trabajos">
+        Trabajos (Proyectos) <span id="countProjects" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="textos">
+        Textos (Landing e Info)
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="contacto">
+        Contacto
+      </button>
+    </nav>
+
+    <!-- TAB: PORTADAS -->
+    <section id="tab-portadas" class="tab-panel is-active" role="tabpanel">
+      <div class="panel-header">
+        <div>
+          <h2>Portadas del Landing</h2>
+          <p class="muted-text">Se muestran en orden aleatorio cada vez que alguien entra al sitio. Las imágenes nuevas se optimizan automáticamente a WebP (máx. 1600px de alto).</p>
+        </div>
+      </div>
+
+      <div id="coverDropZone" class="drop-zone" tabindex="0" role="button" aria-label="Subir nuevas portadas">
+        <input type="file" id="coverFileInput" accept="image/*" multiple hidden>
+        <p><strong>+ Agregar portadas</strong> — Hacé clic o arrastrá imágenes aquí</p>
+        <span class="muted-text">JPG, PNG o WebP. Se comprimen en el navegador antes de subir.</span>
+      </div>
+
+      <div id="coverGrid" class="media-grid"></div>
+    </section>
+
+    <!-- TAB: TRABAJOS -->
+    <section id="tab-trabajos" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Trabajos</h2>
+          <p class="muted-text">El orden de esta lista define cómo aparecen los proyectos en la pantalla dividida. Las imágenes nuevas se optimizan en alta calidad a WebP (máx. 1800px de ancho).</p>
+        </div>
+        <button type="button" id="addProjectBtn" class="btn btn-primary">+ Nuevo proyecto</button>
+      </div>
+
+      <div class="works-admin-layout">
+        <div id="projectList" class="project-list" aria-label="Lista de proyectos"></div>
+
+        <div id="projectEditor" class="card project-editor" hidden>
+          <div class="editor-header">
+            <h3 id="editorTitle">Editar proyecto</h3>
+            <button type="button" id="deleteProjectBtn" class="btn btn-danger-ghost">Eliminar proyecto</button>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Nombre del proyecto</span>
+              <input type="text" id="projName" placeholder="Ej. HAY">
+            </label>
+            <label class="field">
+              <span>Año</span>
+              <input type="text" id="projYear" placeholder="Ej. 2026" maxlength="10">
+            </label>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Tipología (Español)</span>
+              <input type="text" id="projTypeEs" placeholder="Ej. Editorial">
+            </label>
+            <label class="field">
+              <span>Tipología (Inglés)</span>
+              <input type="text" id="projTypeEn" placeholder="Ej. Editorial">
+            </label>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Descripción del proyecto (Español)</span>
+              <textarea id="projDescEs" rows="4" placeholder="Breve texto que acompaña las imágenes del proyecto…"></textarea>
+            </label>
+            <label class="field">
+              <span>Descripción del proyecto (Inglés)</span>
+              <textarea id="projDescEn" rows="4" placeholder="Short description displayed above the project images…"></textarea>
+            </label>
+          </div>
+
+          <div class="field-meta">
+            <span class="muted-text">Identificador (URL): <code id="projIdPreview"></code></span>
+          </div>
+
+          <div id="projectDropZone" class="drop-zone drop-zone-sm" tabindex="0" role="button" aria-label="Agregar imágenes al proyecto">
+            <input type="file" id="projectFileInput" accept="image/*" multiple hidden>
+            <p><strong>+ Agregar imágenes al proyecto</strong> — Clic o arrastrar aquí</p>
+            <span class="muted-text">Se recomiendan archivos de 1200–1800px de ancho para máxima nitidez en pantallas Retina.</span>
+          </div>
+
+          <div id="projectImagesGrid" class="media-grid media-grid-sm"></div>
+        </div>
+
+        <div id="projectEmptyState" class="empty-state">
+          Seleccioná un proyecto de la lista para editar sus datos e imágenes, o creá uno nuevo.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: TEXTOS -->
+    <section id="tab-textos" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Textos (Landing e Info)</h2>
+          <p class="muted-text">Editá todos los textos en español e inglés. El botón <strong>esp / eng</strong> del sitio alterna entre ambos idiomas.</p>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <h3>Metadatos del sitio</h3>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Título del sitio (pestaña del navegador)</span>
+            <input type="text" id="siteTitle">
+          </label>
+          <label class="field">
+            <span>Texto del botón inicio (barra inferior)</span>
+            <input type="text" id="siteBrandLabel">
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Descripción SEO (Español)</span>
+            <input type="text" id="siteDescEs">
+          </label>
+          <label class="field">
+            <span>Descripción SEO (Inglés)</span>
+            <input type="text" id="siteDescEn">
+          </label>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <h3>Landing (Texto superior)</h3>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Español</span>
+            <textarea id="landingAboutEs" rows="5"></textarea>
+          </label>
+          <label class="field">
+            <span>English</span>
+            <textarea id="landingAboutEn" rows="5"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <h3>Info — Columna izquierda</h3>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Sección 1 — Título (ES)</span>
+            <input type="text" id="infoAboutTitleEs">
+          </label>
+          <label class="field">
+            <span>Sección 1 — Title (EN)</span>
+            <input type="text" id="infoAboutTitleEn">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Info (Español)</span>
+            <textarea id="infoAboutBodyEs" rows="5"></textarea>
+          </label>
+          <label class="field">
+            <span>Info (English)</span>
+            <textarea id="infoAboutBodyEn" rows="5"></textarea>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Sección 2 — Título (ES)</span>
+            <input type="text" id="infoBioTitleEs">
+          </label>
+          <label class="field">
+            <span>Sección 2 — Title (EN)</span>
+            <input type="text" id="infoBioTitleEn">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Mercedes D’Angelo (Español)</span>
+            <textarea id="infoBioBodyEs" rows="5"></textarea>
+          </label>
+          <label class="field">
+            <span>Mercedes D’Angelo (English)</span>
+            <textarea id="infoBioBodyEn" rows="5"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <h3>Info — Columna derecha</h3>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Sección 3 — Título (ES)</span>
+            <input type="text" id="infoMethTitleEs">
+          </label>
+          <label class="field">
+            <span>Sección 3 — Title (EN)</span>
+            <input type="text" id="infoMethTitleEn">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Metodología (Español)</span>
+            <textarea id="infoMethBodyEs" rows="5"></textarea>
+          </label>
+          <label class="field">
+            <span>Methodology (English)</span>
+            <textarea id="infoMethBodyEn" rows="5"></textarea>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Sección 4 — Título (ES)</span>
+            <input type="text" id="infoServTitleEs">
+          </label>
+          <label class="field">
+            <span>Sección 4 — Title (EN)</span>
+            <input type="text" id="infoServTitleEn">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Servicios (Español — un ítem por línea)</span>
+            <textarea id="infoServItemsEs" rows="8"></textarea>
+          </label>
+          <label class="field">
+            <span>Services (English — one item per line)</span>
+            <textarea id="infoServItemsEn" rows="8"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CONTACTO -->
+    <section id="tab-contacto" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Contacto</h2>
+          <p class="muted-text">Estos datos aparecen en la pestaña lateral de Contacto y en el botón de Instagram de la barra inferior.</p>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="contactEmailInput" placeholder="dangelomercedes@gmail.com">
+          </label>
+          <label class="field">
+            <span>Instagram (@usuario)</span>
+            <input type="text" id="contactIgHandleInput" placeholder="@estudio_pm_estudio">
+          </label>
+        </div>
+        <label class="field">
+          <span>URL de Instagram</span>
+          <input type="url" id="contactIgUrlInput" placeholder="https://www.instagram.com/estudio_pm_estudio/">
+        </label>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Nota de contacto (Español, opcional)</span>
+            <textarea id="contactNoteEs" rows="3" placeholder="Texto breve opcional sobre disponibilidad o consultas…"></textarea>
+          </label>
+          <label class="field">
+            <span>Contact note (English, optional)</span>
+            <textarea id="contactNoteEn" rows="3" placeholder="Optional short note about availability or inquiries…"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

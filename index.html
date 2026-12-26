@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercedes D'Angelo</title>
+  <meta name="description" content="PM — Estudio de diseño gráfico de Mercedes D'Angelo en Buenos Aires.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:title" content="Mercedes D'Angelo">
+  <meta property="og:description" content="PM — Estudio de diseño gráfico de Mercedes D'Angelo en Buenos Aires.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mercedesdangelo.ar/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='%23000000'%3EPM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="landing">
+  <main id="app" aria-live="polite">
+    <!-- LANDING -->
+    <section id="viewLanding" class="view view-landing is-active" aria-label="Inicio">
+      <p id="landingAbout" class="landing-about"></p>
+      <div id="landingTrack" class="landing-track" role="region" aria-label="Galería de portadas"></div>
+    </section>
+
+    <!-- TRABAJOS -->
+    <section id="viewTrabajos" class="view view-trabajos" aria-label="Trabajos" hidden>
+      <div class="works-list-col" id="worksListCol">
+        <div class="works-list" id="worksList" role="list"></div>
+      </div>
+      <div class="works-gallery-col" id="worksGalleryCol" aria-label="Proyecto seleccionado">
+        <div class="work-panel-top" id="workPanelTop">
+          <span id="wptName" class="wpt-name"></span>
+          <span id="wptType" class="wpt-type"></span>
+          <span id="wptYear" class="wpt-year"></span>
+        </div>
+        <p id="workDescription" class="work-description" hidden></p>
+        <div class="works-gallery" id="worksGallery"></div>
+      </div>
+    </section>
+
+    <!-- INFO -->
+    <section id="viewInfo" class="view view-info" aria-label="Información" hidden>
+      <div class="info-zone-left">
+        <article class="info-block" id="infoAboutBlock">
+          <h2 id="infoAboutTitle" class="info-heading">Info</h2>
+          <p id="infoAboutBody" class="info-text"></p>
+        </article>
+        <article class="info-block" id="infoBioBlock">
+          <h2 id="infoBioTitle" class="info-heading">Mercedes D’Angelo</h2>
+          <p id="infoBioBody" class="info-text"></p>
+        </article>
+      </div>
+      <div class="info-zone-right">
+        <article class="info-block" id="infoMethBlock">
+          <h2 id="infoMethTitle" class="info-heading">Metodología</h2>
+          <p id="infoMethBody" class="info-text"></p>
+        </article>
+        <article class="info-block" id="infoServBlock">
+          <h2 id="infoServTitle" class="info-heading">Servicios</h2>
+          <ul id="infoServList" class="info-services-list"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONTACTO BACKDROP + DRAWER -->
+  <div id="contactBackdrop" class="contact-backdrop" aria-hidden="true"></div>
+  <aside id="contactDrawer" class="contact-drawer" role="dialog" aria-modal="true" aria-label="Contacto" aria-hidden="true">
+    <div class="contact-header">
+      <span id="contactTitle" class="contact-title">contacto</span>
+      <button type="button" id="contactClose" class="contact-close" aria-label="Cerrar contacto">&times;</button>
+    </div>
+    <div class="contact-body">
+      <p id="contactNote" class="contact-note" hidden></p>
+      <div class="contact-item">
+        <span id="contactEmailLabel" class="contact-label">Mail</span>
+        <div class="contact-value-row">
+          <a id="contactEmail" class="contact-link" href="mailto:dangelomercedes@gmail.com">dangelomercedes@gmail.com</a>
+          <button type="button" id="copyEmailBtn" class="contact-copy-btn">copiar</button>
+        </div>
+      </div>
+      <div class="contact-item">
+        <span id="contactIgLabel" class="contact-label">Instagram</span>
+        <div class="contact-value-row">
+          <a id="contactInstagram" class="contact-link" href="https://www.instagram.com/estudio_pm_estudio/" target="_blank" rel="noopener noreferrer">@estudio_pm_estudio</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="siteNav" class="site-nav" aria-label="Navegación principal">
+    <div class="site-nav-left">
+      <button type="button" id="navHome" class="nav-btn is-active" data-nav="landing">
+        <span class="nav-label-full" id="navHomeFull">mercedes d’angelo</span>
+        <span class="nav-label-short">pm</span>
+      </button>
+      <button type="button" id="navTrabajos" class="nav-btn" data-nav="trabajos">trabajos</button>
+      <button type="button" id="navInfo" class="nav-btn" data-nav="info">info</button>
+      <button type="button" id="navContacto" class="nav-btn" data-nav="contacto" aria-expanded="false" aria-controls="contactDrawer">contacto</button>
+    </div>
+    <div class="site-nav-right">
+      <button type="button" id="navLang" class="nav-btn nav-lang-btn" aria-label="Cambiar idioma">
+        <span id="langEs" class="is-lang-active">esp</span><span class="lang-sep"> / </span><span id="langEn">eng</span>
+      </button>
+      <a id="navInstagram" class="nav-btn" href="https://www.instagram.com/estudio_pm_estudio/" target="_blank" rel="noopener noreferrer">instagram</a>
+    </div>
+  </nav>
+
+  <noscript>
+    <div style="padding: 12px; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 700;">
+      Mercedes D'Angelo — Contacto: <a href="mailto:dangelomercedes@gmail.com">dangelomercedes@gmail.com</a> · <a href="https://www.instagram.com/estudio_pm_estudio/">@estudio_pm_estudio</a>
+    </div>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

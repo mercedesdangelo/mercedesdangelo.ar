@@ -1,0 +1,597 @@
+{
+  "site": {
+    "title": "Mercedes D'Angelo",
+    "brandLabel": "mercedes d’angelo",
+    "description": {
+      "es": "PM — Estudio de diseño gráfico de Mercedes D'Angelo en Buenos Aires.",
+      "en": "PM — Graphic design studio of Mercedes D'Angelo in Buenos Aires."
+    }
+  },
+  "landing": {
+    "about": {
+      "es": "Diseñamos desde el hacer, entendiendo cada proyecto como un espacio de investigación continuo. Cuidamos el valor del tiempo, ese margen donde la intuición, el oficio y el diálogo transforman una idea en un lenguaje visual con sentido. Trabajamos de manera cercana e interdisciplinaria, acompañando iniciativas que respetan el proceso y el recorrido tanto como el resultado.",
+      "en": "We design through making, understanding each project as an ongoing space for research. We value time—that margin where intuition, craft, and dialogue transform an idea into a meaningful visual language. We work closely and interdisciplinarily, accompanying initiatives that respect the process and journey as much as the outcome."
+    }
+  },
+  "covers": [
+    {
+      "id": "portada-01",
+      "src": "assets/portadas/portada-01.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 01",
+      "avif": "assets/portadas/portada-01.avif"
+    },
+    {
+      "id": "portada-02",
+      "src": "assets/portadas/portada-02.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 02",
+      "avif": "assets/portadas/portada-02.avif"
+    },
+    {
+      "id": "portada-03",
+      "src": "assets/portadas/portada-03.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 03",
+      "avif": "assets/portadas/portada-03.avif"
+    },
+    {
+      "id": "portada-04",
+      "src": "assets/portadas/portada-04.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 04",
+      "avif": "assets/portadas/portada-04.avif"
+    },
+    {
+      "id": "portada-05",
+      "src": "assets/portadas/portada-05.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 05",
+      "avif": "assets/portadas/portada-05.avif"
+    },
+    {
+      "id": "portada-06",
+      "src": "assets/portadas/portada-06.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 06",
+      "avif": "assets/portadas/portada-06.avif"
+    },
+    {
+      "id": "portada-07",
+      "src": "assets/portadas/portada-07.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 07",
+      "avif": "assets/portadas/portada-07.avif"
+    },
+    {
+      "id": "portada-08",
+      "src": "assets/portadas/portada-08.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 08",
+      "avif": "assets/portadas/portada-08.avif"
+    },
+    {
+      "id": "portada-09",
+      "src": "assets/portadas/portada-09.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 09",
+      "avif": "assets/portadas/portada-09.avif"
+    },
+    {
+      "id": "portada-10",
+      "src": "assets/portadas/portada-10.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 10",
+      "avif": "assets/portadas/portada-10.avif"
+    },
+    {
+      "id": "portada-11",
+      "src": "assets/portadas/portada-11.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 11",
+      "avif": "assets/portadas/portada-11.avif"
+    },
+    {
+      "id": "portada-12",
+      "src": "assets/portadas/portada-12.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 12",
+      "avif": "assets/portadas/portada-12.avif"
+    },
+    {
+      "id": "portada-13",
+      "src": "assets/portadas/portada-13.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 13",
+      "avif": "assets/portadas/portada-13.avif"
+    },
+    {
+      "id": "portada-14",
+      "src": "assets/portadas/portada-14.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 14",
+      "avif": "assets/portadas/portada-14.avif"
+    },
+    {
+      "id": "portada-15",
+      "src": "assets/portadas/portada-15.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 15",
+      "avif": "assets/portadas/portada-15.avif"
+    },
+    {
+      "id": "portada-16",
+      "src": "assets/portadas/portada-16.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 16",
+      "avif": "assets/portadas/portada-16.avif"
+    },
+    {
+      "id": "portada-17",
+      "src": "assets/portadas/portada-17.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 17",
+      "avif": "assets/portadas/portada-17.avif"
+    },
+    {
+      "id": "portada-18",
+      "src": "assets/portadas/portada-18.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 18",
+      "avif": "assets/portadas/portada-18.avif"
+    },
+    {
+      "id": "portada-19",
+      "src": "assets/portadas/portada-19.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 19",
+      "avif": "assets/portadas/portada-19.avif"
+    },
+    {
+      "id": "portada-20",
+      "src": "assets/portadas/portada-20.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 20",
+      "avif": "assets/portadas/portada-20.avif"
+    },
+    {
+      "id": "portada-21",
+      "src": "assets/portadas/portada-21.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 21",
+      "avif": "assets/portadas/portada-21.avif"
+    },
+    {
+      "id": "portada-22",
+      "src": "assets/portadas/portada-22.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 22",
+      "avif": "assets/portadas/portada-22.avif"
+    },
+    {
+      "id": "portada-23",
+      "src": "assets/portadas/portada-23.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 23",
+      "avif": "assets/portadas/portada-23.avif"
+    },
+    {
+      "id": "portada-24",
+      "src": "assets/portadas/portada-24.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 24",
+      "avif": "assets/portadas/portada-24.avif"
+    },
+    {
+      "id": "portada-25",
+      "src": "assets/portadas/portada-25.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 25",
+      "avif": "assets/portadas/portada-25.avif"
+    },
+    {
+      "id": "portada-26",
+      "src": "assets/portadas/portada-26.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 26",
+      "avif": "assets/portadas/portada-26.avif"
+    },
+    {
+      "id": "portada-27",
+      "src": "assets/portadas/portada-27.jpg",
+      "width": 1042,
+      "height": 1562,
+      "alt": "Portada 27",
+      "avif": "assets/portadas/portada-27.avif"
+    }
+  ],
+  "projects": [
+    {
+      "id": "hay",
+      "name": "HAY",
+      "type": {
+        "es": "Editorial",
+        "en": "Editorial"
+      },
+      "year": "2026",
+      "description": {
+        "es": "Proyecto editorial y gastronómico que cruza investigación, cocina y diseño. Desarrollo de identidad visual y serie de publicaciones independientes.",
+        "en": "Editorial and gastronomic project intersecting research, cooking, and design. Visual identity development and independent publication series."
+      },
+      "images": [
+        {
+          "src": "assets/proyectos/hay/01.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 01"
+        },
+        {
+          "src": "assets/proyectos/hay/02.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 02"
+        },
+        {
+          "src": "assets/proyectos/hay/03.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 03"
+        },
+        {
+          "src": "assets/proyectos/hay/04.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 04"
+        },
+        {
+          "src": "assets/proyectos/hay/05.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 05"
+        },
+        {
+          "src": "assets/proyectos/hay/06.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 06"
+        },
+        {
+          "src": "assets/proyectos/hay/07.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 07"
+        },
+        {
+          "src": "assets/proyectos/hay/08.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 08"
+        },
+        {
+          "src": "assets/proyectos/hay/09.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 09"
+        },
+        {
+          "src": "assets/proyectos/hay/10.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 10"
+        },
+        {
+          "src": "assets/proyectos/hay/11.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "HAY — 11"
+        }
+      ]
+    },
+    {
+      "id": "cora",
+      "name": "CORA",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "Diseño de identidad visual integral, sistema gráfico y aplicaciones.",
+        "en": "Comprehensive visual identity design, graphic system, and brand applications."
+      },
+      "images": [
+        {
+          "src": "assets/proyectos/cora/01.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 01"
+        },
+        {
+          "src": "assets/proyectos/cora/02.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 02"
+        },
+        {
+          "src": "assets/proyectos/cora/03.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 03"
+        },
+        {
+          "src": "assets/proyectos/cora/04.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 04"
+        },
+        {
+          "src": "assets/proyectos/cora/05.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 05"
+        },
+        {
+          "src": "assets/proyectos/cora/06.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 06"
+        },
+        {
+          "src": "assets/proyectos/cora/07.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 07"
+        },
+        {
+          "src": "assets/proyectos/cora/08.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 08"
+        },
+        {
+          "src": "assets/proyectos/cora/09.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "CORA — 09"
+        }
+      ]
+    },
+    {
+      "id": "espacio-ceramica",
+      "name": "Espacio Cerámica",
+      "type": {
+        "es": "Identidad / Web",
+        "en": "Identity / Web"
+      },
+      "year": "2025",
+      "description": {
+        "es": "Desarrollo de identidad visual y diseño web para taller y espacio dedicado a la cerámica contemporánea.",
+        "en": "Visual identity and web design for a studio and space dedicated to contemporary ceramics."
+      },
+      "images": [
+        {
+          "src": "assets/proyectos/espacio-ceramica/01.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Espacio Cerámica — 01"
+        },
+        {
+          "src": "assets/proyectos/espacio-ceramica/02.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Espacio Cerámica — 02"
+        },
+        {
+          "src": "assets/proyectos/espacio-ceramica/03.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Espacio Cerámica — 03"
+        },
+        {
+          "src": "assets/proyectos/espacio-ceramica/04.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Espacio Cerámica — 04"
+        }
+      ]
+    },
+    {
+      "id": "brava",
+      "name": "BRAVA",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "Creación de identidad visual, lenguaje tipográfico y piezas gráficas.",
+        "en": "Visual identity creation, typographic language, and graphic pieces."
+      },
+      "images": [
+        {
+          "src": "assets/proyectos/brava/01.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "BRAVA — 01"
+        },
+        {
+          "src": "assets/proyectos/brava/02.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "BRAVA — 02"
+        },
+        {
+          "src": "assets/proyectos/brava/03.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "BRAVA — 03"
+        }
+      ]
+    },
+    {
+      "id": "grazzia",
+      "name": "Grazzia",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2024",
+      "description": {
+        "es": "Diseño de identidad visual, dirección gráfica y sistema de aplicaciones.",
+        "en": "Visual identity design, graphic direction, and application system."
+      },
+      "images": [
+        {
+          "src": "assets/proyectos/grazzia/01.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Grazzia — 01"
+        },
+        {
+          "src": "assets/proyectos/grazzia/02.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Grazzia — 02"
+        },
+        {
+          "src": "assets/proyectos/grazzia/03.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Grazzia — 03"
+        }
+      ]
+    },
+    {
+      "id": "mutuo",
+      "name": "Mutuo",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2024",
+      "description": {
+        "es": "Diseño de identidad visual y sistema gráfico de comunicación.",
+        "en": "Visual identity design and graphic communication system."
+      },
+      "images": [
+        {
+          "src": "assets/proyectos/mutuo/01.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Mutuo — 01"
+        },
+        {
+          "src": "assets/proyectos/mutuo/02.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Mutuo — 02"
+        },
+        {
+          "src": "assets/proyectos/mutuo/03.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Mutuo — 03"
+        },
+        {
+          "src": "assets/proyectos/mutuo/04.jpg",
+          "width": 497,
+          "height": 622,
+          "alt": "Mutuo — 04"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "about": {
+      "title": {
+        "es": "Info",
+        "en": "Info"
+      },
+      "body": {
+        "es": "PM es el estudio de diseño gráfico de Mercedes D’Angelo, con base en Buenos Aires. Diseñamos desde el hacer, entendiendo cada proyecto como un espacio de investigación continuo. Cuidamos el valor del tiempo, ese margen donde la intuición, el oficio y el diálogo transforman una idea en un lenguaje visual con sentido. Trabajamos de manera cercana e interdisciplinaria, acompañando iniciativas que respetan el proceso y el recorrido tanto como el resultado.",
+        "en": "PM is the graphic design studio of Mercedes D’Angelo, based in Buenos Aires. We design through making, understanding each project as an ongoing space for research. We value time—that margin where intuition, craft, and dialogue transform an idea into a meaningful visual language. We work closely and interdisciplinarily, accompanying initiatives that respect the process and journey as much as the outcome."
+      }
+    },
+    "bio": {
+      "title": {
+        "es": "Mercedes D’Angelo",
+        "en": "Mercedes D’Angelo"
+      },
+      "body": {
+        "es": "Soy egresada de Diseño Gráfico en la UBA y trabajo de manera independiente en la dirección, gestión y diseño de proyectos visuales. Desde 2022 soy docente adjunta en la Universidad Torcuato Di Tella, donde dicto la materia Diseño y Gestión Cultural junto a Laura Escobar. Ese mismo año fundé HAY:, un proyecto editorial que cruza investigación, cocina y diseño, pensando el alimento como un punto de encuentro.",
+        "en": "I graduated in Graphic Design from the University of Buenos Aires (UBA) and work independently in the direction, management, and design of visual projects. Since 2022, I have been an adjunct professor at Universidad Torcuato Di Tella, where I teach Design and Cultural Management alongside Laura Escobar. That same year I founded HAY:, an editorial project intersecting research, cooking, and design, approaching food as a meeting point."
+      }
+    },
+    "methodology": {
+      "title": {
+        "es": "Metodología",
+        "en": "Methodology"
+      },
+      "body": {
+        "es": "Cada proceso parte de una etapa conceptual. Antes de definir una forma, investigamos el contexto y buscamos una idea clara que sostenga cada decisión gráfica. Nos apoyamos en otras disciplinas para leer los proyectos desde distintos ángulos. El estudio se arma a medida: convocamos profesionales especialistas según lo que necesite cada encargo, sumando oficios específicos para trabajar con calma y cercanía.",
+        "en": "Every process begins with a conceptual stage. Before defining a form, we research the context and seek a clear idea to anchor every graphic decision. We draw on other disciplines to read each project from multiple angles. The studio is assembled to measure: we bring in specialist collaborators according to the needs of each commission, uniting specific crafts to work with calm and closeness."
+      }
+    },
+    "services": {
+      "title": {
+        "es": "Servicios",
+        "en": "Services"
+      },
+      "items": {
+        "es": [
+          "Identidad visual y branding",
+          "Dirección de arte",
+          "Diseño editorial y publicaciones",
+          "Packaging y piezas impresas",
+          "Señalética y gráfica espacial",
+          "Diseño web y plantillas digitales",
+          "Dirección y gestión de proyectos culturales"
+        ],
+        "en": [
+          "Visual identity and branding",
+          "Art direction",
+          "Editorial design and publications",
+          "Packaging and printed matter",
+          "Signage and spatial graphics",
+          "Web design and digital templates",
+          "Direction and management of cultural projects"
+        ]
+      }
+    }
+  },
+  "contact": {
+    "email": "dangelomercedes@gmail.com",
+    "instagramHandle": "@estudio_pm_estudio",
+    "instagramUrl": "https://www.instagram.com/estudio_pm_estudio/",
+    "note": {
+      "es": "",
+      "en": ""
+    }
+  }
+}

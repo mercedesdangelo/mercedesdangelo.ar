@@ -1,0 +1,782 @@
+(() => {
+  "use strict";
+
+  const MOBILE_BP = 812;
+  const LANG_STORAGE_KEY = "pm_site_lang";
+
+  const UI_STRINGS = {
+    es: {
+      works: "trabajos",
+      info: "info",
+      contact: "contacto",
+      instagram: "instagram",
+      mail: "Mail",
+      copy: "copiar",
+      copied: "copiado",
+      closeContact: "Cerrar contacto",
+      loadError: "No se pudo cargar el contenido del sitio. Verificá que content/site.json esté disponible.",
+      langSep: " / ",
+    },
+    en: {
+      works: "works",
+      info: "info",
+      contact: "contact",
+      instagram: "instagram",
+      mail: "Email",
+      copy: "copy",
+      copied: "copied",
+      closeContact: "Close contact",
+      loadError: "Could not load site content. Please check that content/site.json is available.",
+      langSep: " / ",
+    },
+  };
+
+  function getInitialLang() {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "es" || saved === "en") return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return "es";
+  }
+
+  const state = {
+    data: null,
+    lang: getInitialLang(),
+    view: "landing",
+    activeProjectId: null,
+    contactOpen: false,
+    shuffledCovers: [],
+    targetScrollLeft: 0,
+    rafId: null,
+    isWheelAnimating: false,
+  };
+
+  const els = {
+    html: document.documentElement,
+    body: document.body,
+    viewLanding: document.getElementById("viewLanding"),
+    viewTrabajos: document.getElementById("viewTrabajos"),
+    viewInfo: document.getElementById("viewInfo"),
+    landingAbout: document.getElementById("landingAbout"),
+    landingTrack: document.getElementById("landingTrack"),
+    worksList: document.getElementById("worksList"),
+    worksGalleryCol: document.getElementById("worksGalleryCol"),
+    wptName: document.getElementById("wptName"),
+    wptType: document.getElementById("wptType"),
+    wptYear: document.getElementById("wptYear"),
+    workDescription: document.getElementById("workDescription"),
+    worksGallery: document.getElementById("worksGallery"),
+    infoAboutTitle: document.getElementById("infoAboutTitle"),
+    infoAboutBody: document.getElementById("infoAboutBody"),
+    infoBioTitle: document.getElementById("infoBioTitle"),
+    infoBioBody: document.getElementById("infoBioBody"),
+    infoMethTitle: document.getElementById("infoMethTitle"),
+    infoMethBody: document.getElementById("infoMethBody"),
+    infoServTitle: document.getElementById("infoServTitle"),
+    infoServList: document.getElementById("infoServList"),
+    contactBackdrop: document.getElementById("contactBackdrop"),
+    contactDrawer: document.getElementById("contactDrawer"),
+    contactTitle: document.getElementById("contactTitle"),
+    contactClose: document.getElementById("contactClose"),
+    contactNote: document.getElementById("contactNote"),
+    contactEmailLabel: document.getElementById("contactEmailLabel"),
+    contactEmail: document.getElementById("contactEmail"),
+    contactInstagram: document.getElementById("contactInstagram"),
+    copyEmailBtn: document.getElementById("copyEmailBtn"),
+    navHome: document.getElementById("navHome"),
+    navHomeFull: document.getElementById("navHomeFull"),
+    navTrabajos: document.getElementById("navTrabajos"),
+    navInfo: document.getElementById("navInfo"),
+    navContacto: document.getElementById("navContacto"),
+    navLang: document.getElementById("navLang"),
+    langEs: document.getElementById("langEs"),
+    langEn: document.getElementById("langEn"),
+    navInstagram: document.getElementById("navInstagram"),
+  };
+
+  const isMobile = () => window.innerWidth <= MOBILE_BP;
+
+  /* ===========================
+     UTILITIES
+     =========================== */
+
+  function getText(val, lang = state.lang) {
+    if (!val) return "";
+    if (typeof val === "string") return val;
+    if (typeof val === "object") {
+      return val[lang] || val.es || val.en || "";
+    }
+    return String(val);
+  }
+
+  function shuffleArray(items) {
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function createPicture(imgData, { eager = false, highPriority = false } = {}) {
+    const picture = document.createElement("picture");
+    if (imgData.avif) {
+      const source = document.createElement("source");
+      source.type = "image/avif";
+      source.srcset = imgData.avif;
+      picture.appendChild(source);
+    }
+
+    const img = document.createElement("img");
+    img.src = imgData.src;
+    img.alt = imgData.alt || "";
+    if (imgData.width) img.width = imgData.width;
+    if (imgData.height) img.height = imgData.height;
+    img.loading = eager ? "eager" : "lazy";
+    img.decoding = eager ? "sync" : "async";
+    if (highPriority) {
+      img.setAttribute("fetchpriority", "high");
+    }
+    img.draggable = false;
+
+    const reveal = () => img.classList.add("is-loaded");
+    img.addEventListener("load", reveal, { once: true });
+    img.addEventListener("error", reveal, { once: true });
+
+    picture.appendChild(img);
+
+    if (img.complete && img.naturalWidth > 0) {
+      reveal();
+    }
+
+    return picture;
+  }
+
+  function parseHash() {
+    const raw = window.location.hash.replace(/^#\/?/, "").trim();
+    if (!raw) return { view: "landing", projectId: null };
+    const [section, slug] = raw.split("/");
+    if (section === "trabajos") {
+      return { view: "trabajos", projectId: slug || null };
+    }
+    if (section === "info") {
+      return { view: "info", projectId: null };
+    }
+    return { view: "landing", projectId: null };
+  }
+
+  function setHash(value, replace = false) {
+    const target = value ? `#${value}` : window.location.pathname + window.location.search;
+    if (replace) {
+      window.history.replaceState(null, "", target);
+    } else if (window.location.hash !== (value ? `#${value}` : "")) {
+      window.history.pushState(null, "", target);
+    }
+  }
+
+  /* ===========================
+     DATA LOADING
+     =========================== */
+
+  async function loadSiteData() {
+    const res = await fetch("content/site.json", { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`No se pudo cargar content/site.json (${res.status})`);
+    }
+    return res.json();
+  }
+
+  function applyMetaAndUiStrings(data) {
+    const t = UI_STRINGS[state.lang] || UI_STRINGS.es;
+    els.html.lang = state.lang;
+
+    if (data.site) {
+      if (data.site.title) document.title = data.site.title;
+      if (data.site.brandLabel) {
+        els.navHomeFull.textContent = String(data.site.brandLabel).toLowerCase();
+      }
+      const desc = getText(data.site.description);
+      if (desc) {
+        const meta = document.querySelector('meta[name="description"]');
+        if (meta) meta.setAttribute("content", desc);
+        const ogMeta = document.querySelector('meta[property="og:description"]');
+        if (ogMeta) ogMeta.setAttribute("content", desc);
+      }
+    }
+
+    els.navTrabajos.textContent = t.works;
+    els.navInfo.textContent = t.info;
+    els.navContacto.textContent = t.contact;
+    els.navInstagram.textContent = t.instagram;
+
+    els.langEs.classList.toggle("is-lang-active", state.lang === "es");
+    els.langEn.classList.toggle("is-lang-active", state.lang === "en");
+
+    els.contactTitle.textContent = t.contact;
+    els.contactEmailLabel.textContent = t.mail;
+    els.copyEmailBtn.textContent = t.copy;
+    els.contactClose.setAttribute("aria-label", t.closeContact);
+
+    if (data.contact) {
+      const email = data.contact.email || "dangelomercedes@gmail.com";
+      const igHandle = data.contact.instagramHandle || "@estudio_pm_estudio";
+      const igUrl = data.contact.instagramUrl || "https://www.instagram.com/estudio_pm_estudio/";
+
+      els.contactEmail.textContent = email;
+      els.contactEmail.href = `mailto:${email}`;
+      els.contactInstagram.textContent = igHandle;
+      els.contactInstagram.href = igUrl;
+      els.navInstagram.href = igUrl;
+
+      const note = getText(data.contact.note).trim();
+      if (note) {
+        els.contactNote.textContent = note;
+        els.contactNote.hidden = false;
+      } else {
+        els.contactNote.hidden = true;
+      }
+    }
+  }
+
+  /* ===========================
+     LANDING RENDER & SCROLL
+     =========================== */
+
+  function renderLandingAbout(data) {
+    els.landingAbout.textContent = getText(data.landing && data.landing.about);
+  }
+
+  function renderLandingGallery(data) {
+    const covers = Array.isArray(data.covers) ? data.covers : [];
+    state.shuffledCovers = shuffleArray(covers);
+
+    const frag = document.createDocumentFragment();
+    state.shuffledCovers.forEach((cover, index) => {
+      const slide = document.createElement("div");
+      slide.className = "cover-slide";
+      slide.appendChild(
+        createPicture(cover, {
+          eager: index < 4,
+          highPriority: index < 4,
+        })
+      );
+      frag.appendChild(slide);
+    });
+
+    els.landingTrack.replaceChildren(frag);
+    els.landingTrack.scrollLeft = 0;
+    state.targetScrollLeft = 0;
+  }
+
+  function maxTrackScroll() {
+    return Math.max(0, els.landingTrack.scrollWidth - els.landingTrack.clientWidth);
+  }
+
+  function stepWheelScroll() {
+    const current = els.landingTrack.scrollLeft;
+    const diff = state.targetScrollLeft - current;
+    if (Math.abs(diff) < 0.6) {
+      els.landingTrack.scrollLeft = state.targetScrollLeft;
+      state.isWheelAnimating = false;
+      state.rafId = null;
+      return;
+    }
+    els.landingTrack.scrollLeft = current + diff * 0.22;
+    state.rafId = window.requestAnimationFrame(stepWheelScroll);
+  }
+
+  function setupLandingInteractions() {
+    const track = els.landingTrack;
+
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (!state.isWheelAnimating) {
+          state.targetScrollLeft = track.scrollLeft;
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        if (state.view !== "landing" || state.contactOpen) return;
+        if (e.ctrlKey || e.metaKey) return;
+
+        let dx = e.deltaX;
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) {
+          dx *= 16;
+          dy *= 16;
+        } else if (e.deltaMode === 2) {
+          dx *= window.innerHeight;
+          dy *= window.innerHeight;
+        }
+
+        if (Math.abs(dy) >= Math.abs(dx) && dy !== 0) {
+          e.preventDefault();
+          const max = maxTrackScroll();
+          if (!state.isWheelAnimating) {
+            state.targetScrollLeft = track.scrollLeft;
+          }
+          state.targetScrollLeft = Math.max(0, Math.min(max, state.targetScrollLeft + dy));
+          if (!state.isWheelAnimating) {
+            state.isWheelAnimating = true;
+            state.rafId = window.requestAnimationFrame(stepWheelScroll);
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    let dragging = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dragging = true;
+      startX = e.clientX;
+      startScrollLeft = track.scrollLeft;
+      state.isWheelAnimating = false;
+      if (state.rafId) {
+        window.cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      track.classList.add("is-dragging");
+      track.setPointerCapture(e.pointerId);
+    });
+
+    track.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const walk = e.clientX - startX;
+      track.scrollLeft = startScrollLeft - walk;
+      state.targetScrollLeft = track.scrollLeft;
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove("is-dragging");
+      if (track.hasPointerCapture(e.pointerId)) {
+        track.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.contactOpen) {
+        closeContact();
+        return;
+      }
+      if (state.view !== "landing" || state.contactOpen) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      e.preventDefault();
+      const step = Math.round(window.innerWidth * 0.45);
+      const delta = e.key === "ArrowRight" ? step : -step;
+      const max = maxTrackScroll();
+      if (!state.isWheelAnimating) {
+        state.targetScrollLeft = track.scrollLeft;
+      }
+      state.targetScrollLeft = Math.max(0, Math.min(max, state.targetScrollLeft + delta));
+      if (!state.isWheelAnimating) {
+        state.isWheelAnimating = true;
+        state.rafId = window.requestAnimationFrame(stepWheelScroll);
+      }
+    });
+  }
+
+  /* ===========================
+     TRABAJOS RENDER & SELECTION
+     =========================== */
+
+  function renderProjectImages(container, project) {
+    const frag = document.createDocumentFragment();
+    const images = Array.isArray(project.images) ? project.images : [];
+    images.forEach((imgData, idx) => {
+      const figure = document.createElement("figure");
+      figure.className = "work-figure";
+      figure.appendChild(
+        createPicture(imgData, {
+          eager: idx < 2,
+          highPriority: idx === 0,
+        })
+      );
+      frag.appendChild(figure);
+    });
+    container.replaceChildren(frag);
+  }
+
+  function renderMobileAccordion(accordion, project) {
+    const frag = document.createDocumentFragment();
+    const desc = getText(project.description).trim();
+    if (desc) {
+      const p = document.createElement("p");
+      p.className = "work-accordion-desc";
+      p.textContent = desc;
+      frag.appendChild(p);
+    }
+    const gal = document.createElement("div");
+    gal.className = "work-accordion-gallery";
+    renderProjectImages(gal, project);
+    frag.appendChild(gal);
+    accordion.replaceChildren(frag);
+  }
+
+  function renderWorksList(data) {
+    const projects = Array.isArray(data.projects) ? data.projects : [];
+    const frag = document.createDocumentFragment();
+
+    projects.forEach((project) => {
+      const item = document.createElement("div");
+      item.className = "work-item";
+      item.dataset.id = project.id;
+      item.setAttribute("role", "listitem");
+
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "work-row";
+      row.dataset.id = project.id;
+      row.setAttribute("aria-expanded", "false");
+
+      const colName = document.createElement("span");
+      colName.className = "work-col-name";
+      colName.textContent = project.name || "";
+
+      const colType = document.createElement("span");
+      colType.className = "work-col-type";
+      colType.textContent = getText(project.type);
+
+      const colYear = document.createElement("span");
+      colYear.className = "work-col-year";
+      colYear.textContent = project.year || "";
+
+      row.append(colName, colType, colYear);
+      row.addEventListener("click", () => {
+        if (isMobile() && state.activeProjectId === project.id) {
+          state.activeProjectId = null;
+          syncWorksSelection(false);
+          setHash("trabajos", true);
+        } else {
+          selectProject(project.id, true);
+        }
+      });
+
+      const accordion = document.createElement("div");
+      accordion.className = "work-accordion";
+
+      item.append(row, accordion);
+      frag.appendChild(item);
+    });
+
+    els.worksList.replaceChildren(frag);
+  }
+
+  function syncWorksSelection(updateHash = false, { resetScroll = true } = {}) {
+    const projects = (state.data && state.data.projects) || [];
+    const activeProject = projects.find((p) => p.id === state.activeProjectId) || null;
+    const hasActive = Boolean(activeProject);
+
+    els.worksList.classList.toggle("has-active", hasActive);
+
+    els.worksList.querySelectorAll(".work-item").forEach((item) => {
+      const isMatch = hasActive && item.dataset.id === activeProject.id;
+      item.classList.toggle("is-open", isMatch);
+
+      const row = item.querySelector(".work-row");
+      if (row) {
+        row.classList.toggle("is-active", isMatch);
+        row.setAttribute("aria-expanded", String(isMatch));
+      }
+
+      const accordion = item.querySelector(".work-accordion");
+      if (accordion) {
+        if (isMatch && isMobile()) {
+          renderMobileAccordion(accordion, activeProject);
+        } else if (accordion.hasChildNodes()) {
+          accordion.replaceChildren();
+        }
+      }
+    });
+
+    if (activeProject) {
+      els.wptName.textContent = activeProject.name || "";
+      els.wptType.textContent = getText(activeProject.type);
+      els.wptYear.textContent = activeProject.year || "";
+
+      const desc = getText(activeProject.description).trim();
+      if (desc) {
+        els.workDescription.textContent = desc;
+        els.workDescription.hidden = false;
+      } else {
+        els.workDescription.textContent = "";
+        els.workDescription.hidden = true;
+      }
+
+      renderProjectImages(els.worksGallery, activeProject);
+      if (resetScroll) {
+        els.worksGalleryCol.scrollTop = 0;
+      }
+      if (updateHash && state.view === "trabajos") {
+        setHash(`trabajos/${activeProject.id}`, true);
+      }
+    } else {
+      els.wptName.textContent = "";
+      els.wptType.textContent = "";
+      els.wptYear.textContent = "";
+      els.workDescription.textContent = "";
+      els.workDescription.hidden = true;
+      els.worksGallery.replaceChildren();
+    }
+  }
+
+  function selectProject(projectId, updateHash = false) {
+    const projects = (state.data && state.data.projects) || [];
+    if (!projects.length) return;
+    const found = projects.find((p) => p.id === projectId) || projects[0];
+    state.activeProjectId = found.id;
+    syncWorksSelection(updateHash);
+  }
+
+  /* ===========================
+     INFO RENDER (4 SECTIONS, 2 COLUMNS)
+     =========================== */
+
+  function renderInfo(data) {
+    const info = data.info || {};
+
+    // Support new 4-section schema
+    if (info.about || info.bio || info.methodology || info.services) {
+      els.infoAboutTitle.textContent = getText(info.about && info.about.title) || "Info";
+      els.infoAboutBody.textContent = getText(info.about && info.about.body);
+
+      els.infoBioTitle.textContent = getText(info.bio && info.bio.title) || "Mercedes D’Angelo";
+      els.infoBioBody.textContent = getText(info.bio && info.bio.body);
+
+      els.infoMethTitle.textContent =
+        getText(info.methodology && info.methodology.title) || (state.lang === "en" ? "Methodology" : "Metodología");
+      els.infoMethBody.textContent = getText(info.methodology && info.methodology.body);
+
+      els.infoServTitle.textContent =
+        getText(info.services && info.services.title) || (state.lang === "en" ? "Services" : "Servicios");
+      const rawItems = info.services && info.services.items;
+      const listItems = Array.isArray(rawItems)
+        ? rawItems
+        : (rawItems && (rawItems[state.lang] || rawItems.es || rawItems.en)) || [];
+      const frag = document.createDocumentFragment();
+      listItems.forEach((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        frag.appendChild(li);
+      });
+      els.infoServList.replaceChildren(frag);
+    }
+  }
+
+  /* ===========================
+     LANGUAGE SWITCH
+     =========================== */
+
+  function toggleLanguage() {
+    state.lang = state.lang === "es" ? "en" : "es";
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, state.lang);
+    } catch {
+      // Ignore storage errors
+    }
+    if (!state.data) return;
+
+    applyMetaAndUiStrings(state.data);
+    renderLandingAbout(state.data);
+    renderWorksList(state.data);
+    syncWorksSelection(false, { resetScroll: false });
+    renderInfo(state.data);
+  }
+
+  /* ===========================
+     VIEW & CONTACT SWITCHING
+     =========================== */
+
+  function updateNavState() {
+    const active = state.contactOpen ? "contacto" : state.view;
+    const btns = [
+      { el: els.navHome, key: "landing" },
+      { el: els.navTrabajos, key: "trabajos" },
+      { el: els.navInfo, key: "info" },
+      { el: els.navContacto, key: "contacto" },
+    ];
+
+    btns.forEach(({ el, key }) => {
+      const isAct = active === key;
+      el.classList.toggle("is-active", isAct);
+      el.classList.toggle("is-dim", !isAct);
+    });
+
+    els.navContacto.setAttribute("aria-expanded", String(state.contactOpen));
+  }
+
+  function openContact() {
+    state.contactOpen = true;
+    els.contactBackdrop.classList.add("is-open");
+    els.contactBackdrop.setAttribute("aria-hidden", "false");
+    els.contactDrawer.classList.add("is-open");
+    els.contactDrawer.setAttribute("aria-hidden", "false");
+    els.body.classList.add("contact-open");
+    updateNavState();
+  }
+
+  function closeContact() {
+    state.contactOpen = false;
+    els.contactBackdrop.classList.remove("is-open");
+    els.contactBackdrop.setAttribute("aria-hidden", "true");
+    els.contactDrawer.classList.remove("is-open");
+    els.contactDrawer.setAttribute("aria-hidden", "true");
+    els.body.classList.remove("contact-open");
+    updateNavState();
+  }
+
+  function switchView(viewName, { projectId = null, updateHash = true } = {}) {
+    state.view = viewName;
+    els.body.dataset.view = viewName;
+
+    els.viewLanding.hidden = viewName !== "landing";
+    els.viewTrabajos.hidden = viewName !== "trabajos";
+    els.viewInfo.hidden = viewName !== "info";
+
+    els.viewLanding.classList.toggle("is-active", viewName === "landing");
+    els.viewTrabajos.classList.toggle("is-active", viewName === "trabajos");
+    els.viewInfo.classList.toggle("is-active", viewName === "info");
+
+    if (viewName === "trabajos") {
+      if (projectId || !state.activeProjectId) {
+        selectProject(projectId, false);
+      } else {
+        syncWorksSelection(false);
+      }
+      if (updateHash) {
+        const hashVal = state.activeProjectId ? `trabajos/${state.activeProjectId}` : "trabajos";
+        setHash(hashVal, false);
+      }
+    } else if (viewName === "info") {
+      window.scrollTo(0, 0);
+      if (updateHash) setHash("info", false);
+    } else {
+      if (updateHash) setHash("", false);
+    }
+
+    updateNavState();
+  }
+
+  function setupNavigation() {
+    els.navHome.addEventListener("click", () => {
+      closeContact();
+      switchView("landing");
+    });
+
+    els.navTrabajos.addEventListener("click", () => {
+      closeContact();
+      switchView("trabajos", { projectId: state.activeProjectId });
+    });
+
+    els.navInfo.addEventListener("click", () => {
+      closeContact();
+      switchView("info");
+    });
+
+    els.navContacto.addEventListener("click", () => {
+      if (state.contactOpen) {
+        closeContact();
+      } else {
+        openContact();
+      }
+    });
+
+    els.navLang.addEventListener("click", toggleLanguage);
+
+    els.contactBackdrop.addEventListener("click", closeContact);
+    els.contactClose.addEventListener("click", closeContact);
+
+    els.copyEmailBtn.addEventListener("click", async () => {
+      const t = UI_STRINGS[state.lang] || UI_STRINGS.es;
+      const email = els.contactEmail.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(email);
+        els.copyEmailBtn.textContent = t.copied;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = email;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        els.copyEmailBtn.textContent = t.copied;
+      }
+      window.setTimeout(() => {
+        const curr = UI_STRINGS[state.lang] || UI_STRINGS.es;
+        els.copyEmailBtn.textContent = curr.copy;
+      }, 1800);
+    });
+
+    window.addEventListener("hashchange", () => {
+      const route = parseHash();
+      switchView(route.view, { projectId: route.projectId, updateHash: false });
+    });
+
+    let lastMobile = isMobile();
+    window.addEventListener("resize", () => {
+      const nowMobile = isMobile();
+      if (nowMobile !== lastMobile) {
+        lastMobile = nowMobile;
+        if (state.view === "trabajos") {
+          syncWorksSelection(false, { resetScroll: false });
+        }
+      }
+    });
+  }
+
+  /* ===========================
+     INIT
+     =========================== */
+
+  async function init() {
+    setupNavigation();
+    setupLandingInteractions();
+
+    try {
+      const data = await loadSiteData();
+      state.data = data;
+
+      applyMetaAndUiStrings(data);
+      renderLandingAbout(data);
+      renderLandingGallery(data);
+      renderWorksList(data);
+      renderInfo(data);
+
+      const initial = parseHash();
+      switchView(initial.view, { projectId: initial.projectId, updateHash: false });
+    } catch (err) {
+      console.error(err);
+      const t = UI_STRINGS[state.lang] || UI_STRINGS.es;
+      const msg = document.createElement("p");
+      msg.className = "load-error";
+      msg.textContent = t.loadError;
+      els.viewLanding.appendChild(msg);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
