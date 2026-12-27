@@ -4,8 +4,14 @@
   const STORAGE_KEY = "pm_admin_github_config_v1";
   const SITE_JSON_PATH = "content/site.json";
 
+  const DEFAULT_REPO = {
+    owner: "mercedesdangelo",
+    repo: "mercedesdangelo.ar",
+    branch: "main",
+  };
+
   const state = {
-    config: { owner: "", repo: "", branch: "main", token: "" },
+    config: { ...DEFAULT_REPO, token: "" },
     connected: false,
     data: null,
     selectedProjectIndex: -1,
@@ -212,9 +218,9 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         state.config = {
-          owner: (parsed.owner || "").trim(),
-          repo: (parsed.repo || "").trim(),
-          branch: (parsed.branch || "main").trim() || "main",
+          owner: (parsed.owner || DEFAULT_REPO.owner).trim(),
+          repo: (parsed.repo || DEFAULT_REPO.repo).trim(),
+          branch: (parsed.branch || DEFAULT_REPO.branch).trim() || DEFAULT_REPO.branch,
           token: (parsed.token || "").trim(),
         };
       }
@@ -238,12 +244,12 @@
   }
 
   function clearConfig() {
-    state.config = { owner: "", repo: "", branch: "main", token: "" };
+    state.config = { ...DEFAULT_REPO, token: "" };
     state.connected = false;
     window.localStorage.removeItem(STORAGE_KEY);
-    els.ghOwner.value = "";
-    els.ghRepo.value = "";
-    els.ghBranch.value = "main";
+    els.ghOwner.value = DEFAULT_REPO.owner;
+    els.ghRepo.value = DEFAULT_REPO.repo;
+    els.ghBranch.value = DEFAULT_REPO.branch;
     els.ghToken.value = "";
     updateModeBadge();
   }
