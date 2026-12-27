@@ -1167,8 +1167,9 @@
         els.gaRefreshBtn.hidden = true;
         setGaStatus("La sesión de Google expiró. Volvé a hacer clic en «Conectar con Google y ver métricas».", true);
       } else if (err.status === 403) {
+        const detail = err.message ? ` Detalle de Google: ${err.message}` : "";
         setGaStatus(
-          "Sin permiso para leer esta propiedad. Verificá que la Google Analytics Data API esté habilitada en Cloud Console y que tu cuenta tenga acceso a esta propiedad.",
+          `Sin permiso para leer esta propiedad. Verificá que la Google Analytics Data API esté habilitada en Cloud Console y que tu cuenta tenga acceso a esta propiedad.${detail}`,
           true
         );
       } else if (err.status === 404) {
@@ -1206,6 +1207,16 @@
       scope: "https://www.googleapis.com/auth/analytics.readonly",
       callback: (resp) => {
         if (resp && resp.access_token) {
+          const scope = String(resp.scope || "");
+          if (scope && !scope.includes("analytics.readonly")) {
+            state.gaAccessToken = null;
+            els.gaRefreshBtn.hidden = true;
+            setGaStatus(
+              "Faltó tildar la casilla «Ver los datos de Google Analytics» en la ventana de Google. Volvé a hacer clic en «Conectar con Google y ver métricas» y marcá esa casilla antes de continuar.",
+              true
+            );
+            return;
+          }
           state.gaAccessToken = resp.access_token;
           fetchGaSummary();
         } else if (resp && resp.error) {
@@ -1213,7 +1224,7 @@
         }
       },
     });
-    tokenClient.requestAccessToken();
+    tokenClient.requestAccessToken({ prompt: "consent" });
   }
 
   function renderAll() {
