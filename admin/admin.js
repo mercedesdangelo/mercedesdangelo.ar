@@ -1162,6 +1162,7 @@
       els.gaRefreshBtn.hidden = false;
       setGaStatus(`Resumen actualizado (${new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}).`);
     } catch (err) {
+      console.error("GA4 Data API error:", err.status, err.message, err);
       if (err.status === 401) {
         state.gaAccessToken = null;
         els.gaRefreshBtn.hidden = true;
