@@ -672,9 +672,9 @@
     ]
   },
   "analytics": {
-    "measurementId": "",
-    "propertyId": "",
-    "oauthClientId": "",
+    "measurementId": "G-JKYFQDLP3F",
+    "propertyId": "422037778",
+    "oauthClientId": "967419159548-finjanlsla5fvh4itqu6l834f0ia979u.apps.googleusercontent.com",
     "dashboardUrl": "https://analytics.google.com/"
   }
 }
