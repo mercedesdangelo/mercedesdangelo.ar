@@ -263,6 +263,28 @@ img {
   color: var(--ink);
 }
 
+.work-description.has-link {
+  padding-bottom: 10px;
+}
+
+.work-link-wrap {
+  padding: 0 12px 28px 12px;
+}
+
+.work-link {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.15s ease;
+}
+
+.work-link:hover {
+  opacity: 0.55;
+}
+
 .works-gallery {
   display: flex;
   flex-direction: column;
@@ -329,6 +351,7 @@ img {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
+  text-transform: uppercase;
   color: var(--ink);
   margin-bottom: 10px;
 }
@@ -348,11 +371,7 @@ img {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.45;
-  color: var(--ink);
-}
-
-.info-services-list li::before {
-  content: "- ";
+  color: var(--muted);
 }
 
 /* ===========================
@@ -405,7 +424,7 @@ img {
 .contact-title {
   font-size: 16px;
   font-weight: 700;
-  text-transform: lowercase;
+  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -463,6 +482,13 @@ img {
   gap: 10px;
 }
 
+.contact-ig-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .contact-link {
   font-size: 16px;
   font-weight: 700;
@@ -480,7 +506,6 @@ img {
   color: var(--muted);
   padding: 3px 7px;
   background: var(--pill-bg);
-  text-transform: lowercase;
   transition: color 0.15s ease;
 }
 
@@ -525,7 +550,6 @@ img {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.1;
-  text-transform: lowercase;
   border: 0;
   border-radius: 0;
   white-space: nowrap;
@@ -589,10 +613,6 @@ img {
   .landing-about {
     font-size: 15px;
     line-height: 1.35;
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    padding: 6px 8px;
   }
 
   .view-trabajos {
@@ -630,6 +650,14 @@ img {
     font-weight: 700;
     line-height: 1.4;
     color: var(--ink);
+  }
+
+  .work-accordion-desc.has-link {
+    padding-bottom: 8px;
+  }
+
+  .work-accordion-link-wrap {
+    padding: 0 var(--page-pad) 16px var(--page-pad);
   }
 
   .work-accordion-gallery {

@@ -6,25 +6,25 @@
 
   const UI_STRINGS = {
     es: {
-      works: "trabajos",
-      info: "info",
-      contact: "contacto",
-      instagram: "instagram",
+      works: "Trabajos",
+      info: "Info",
+      contact: "Contacto",
+      instagram: "Instagram",
       mail: "Mail",
-      copy: "copiar",
-      copied: "copiado",
+      copy: "Copiar",
+      copied: "Copiado",
       closeContact: "Cerrar contacto",
       loadError: "No se pudo cargar el contenido del sitio. Verificá que content/site.json esté disponible.",
       langSep: " / ",
     },
     en: {
-      works: "works",
-      info: "info",
-      contact: "contact",
-      instagram: "instagram",
+      works: "Works",
+      info: "Info",
+      contact: "Contact",
+      instagram: "Instagram",
       mail: "Email",
-      copy: "copy",
-      copied: "copied",
+      copy: "Copy",
+      copied: "Copied",
       closeContact: "Close contact",
       loadError: "Could not load site content. Please check that content/site.json is available.",
       langSep: " / ",
@@ -67,6 +67,8 @@
     wptType: document.getElementById("wptType"),
     wptYear: document.getElementById("wptYear"),
     workDescription: document.getElementById("workDescription"),
+    workLinkWrap: document.getElementById("workLinkWrap"),
+    workLink: document.getElementById("workLink"),
     worksGallery: document.getElementById("worksGallery"),
     infoAboutTitle: document.getElementById("infoAboutTitle"),
     infoAboutBody: document.getElementById("infoAboutBody"),
@@ -83,7 +85,7 @@
     contactNote: document.getElementById("contactNote"),
     contactEmailLabel: document.getElementById("contactEmailLabel"),
     contactEmail: document.getElementById("contactEmail"),
-    contactInstagram: document.getElementById("contactInstagram"),
+    contactInstagrams: document.getElementById("contactInstagrams"),
     copyEmailBtn: document.getElementById("copyEmailBtn"),
     navHome: document.getElementById("navHome"),
     navHomeFull: document.getElementById("navHomeFull"),
@@ -188,6 +190,23 @@
     return res.json();
   }
 
+  function normalizeUrl(raw) {
+    const u = String(raw || "").trim();
+    if (!u) return "";
+    if (/^https?:\/\//i.test(u)) return u;
+    return `https://${u}`;
+  }
+
+  function formatUrlLabel(raw, customLabel) {
+    const lbl = String(customLabel || "").trim();
+    if (lbl) return lbl;
+    const clean = String(raw || "")
+      .trim()
+      .replace(/^https?:\/\/(www\.)?/i, "")
+      .replace(/\/$/, "");
+    return clean ? `${clean} ↗` : "";
+  }
+
   function applyMetaAndUiStrings(data) {
     const t = UI_STRINGS[state.lang] || UI_STRINGS.es;
     els.html.lang = state.lang;
@@ -195,7 +214,7 @@
     if (data.site) {
       if (data.site.title) document.title = data.site.title;
       if (data.site.brandLabel) {
-        els.navHomeFull.textContent = String(data.site.brandLabel).toLowerCase();
+        els.navHomeFull.textContent = String(data.site.brandLabel);
       }
       const desc = getText(data.site.description);
       if (desc) {
@@ -214,21 +233,44 @@
     els.langEs.classList.toggle("is-lang-active", state.lang === "es");
     els.langEn.classList.toggle("is-lang-active", state.lang === "en");
 
-    els.contactTitle.textContent = t.contact;
+    els.contactTitle.textContent = t.contact.toUpperCase();
     els.contactEmailLabel.textContent = t.mail;
     els.copyEmailBtn.textContent = t.copy;
     els.contactClose.setAttribute("aria-label", t.closeContact);
 
     if (data.contact) {
       const email = data.contact.email || "dangelomercedes@gmail.com";
-      const igHandle = data.contact.instagramHandle || "@estudio_pm_estudio";
-      const igUrl = data.contact.instagramUrl || "https://www.instagram.com/estudio_pm_estudio/";
-
       els.contactEmail.textContent = email;
       els.contactEmail.href = `mailto:${email}`;
-      els.contactInstagram.textContent = igHandle;
-      els.contactInstagram.href = igUrl;
-      els.navInstagram.href = igUrl;
+
+      const igList =
+        Array.isArray(data.contact.instagrams) && data.contact.instagrams.length
+          ? data.contact.instagrams
+          : [
+              {
+                handle: data.contact.instagramHandle || "@estudio_pm_estudio",
+                url: data.contact.instagramUrl || "https://www.instagram.com/estudio_pm_estudio/",
+              },
+            ];
+
+      const igFrag = document.createDocumentFragment();
+      igList.forEach((ig) => {
+        if (!ig || (!ig.handle && !ig.url)) return;
+        const a = document.createElement("a");
+        a.className = "contact-link";
+        a.href = normalizeUrl(ig.url) || `https://www.instagram.com/${String(ig.handle).replace(/^@/, "")}/`;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = ig.handle || ig.url;
+        igFrag.appendChild(a);
+      });
+      els.contactInstagrams.replaceChildren(igFrag);
+
+      const primaryIg = igList[0];
+      els.navInstagram.href =
+        (primaryIg && normalizeUrl(primaryIg.url)) ||
+        data.contact.instagramUrl ||
+        "https://www.instagram.com/estudio_pm_estudio/";
 
       const note = getText(data.contact.note).trim();
       if (note) {
@@ -418,11 +460,25 @@
   function renderMobileAccordion(accordion, project) {
     const frag = document.createDocumentFragment();
     const desc = getText(project.description).trim();
+    const projectUrl = normalizeUrl(project.url);
     if (desc) {
       const p = document.createElement("p");
       p.className = "work-accordion-desc";
+      if (projectUrl) p.classList.add("has-link");
       p.textContent = desc;
       frag.appendChild(p);
+    }
+    if (projectUrl) {
+      const linkWrap = document.createElement("div");
+      linkWrap.className = "work-accordion-link-wrap";
+      const a = document.createElement("a");
+      a.className = "work-link";
+      a.href = projectUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = formatUrlLabel(project.url, project.urlLabel);
+      linkWrap.appendChild(a);
+      frag.appendChild(linkWrap);
     }
     const gal = document.createElement("div");
     gal.className = "work-accordion-gallery";
@@ -513,12 +569,25 @@
       els.wptYear.textContent = activeProject.year || "";
 
       const desc = getText(activeProject.description).trim();
+      const projectUrl = normalizeUrl(activeProject.url);
       if (desc) {
         els.workDescription.textContent = desc;
+        els.workDescription.classList.toggle("has-link", Boolean(projectUrl));
         els.workDescription.hidden = false;
       } else {
         els.workDescription.textContent = "";
+        els.workDescription.classList.remove("has-link");
         els.workDescription.hidden = true;
+      }
+
+      if (projectUrl) {
+        els.workLink.href = projectUrl;
+        els.workLink.textContent = formatUrlLabel(activeProject.url, activeProject.urlLabel);
+        els.workLinkWrap.hidden = false;
+      } else {
+        els.workLink.removeAttribute("href");
+        els.workLink.textContent = "";
+        els.workLinkWrap.hidden = true;
       }
 
       renderProjectImages(els.worksGallery, activeProject);
@@ -533,7 +602,11 @@
       els.wptType.textContent = "";
       els.wptYear.textContent = "";
       els.workDescription.textContent = "";
+      els.workDescription.classList.remove("has-link");
       els.workDescription.hidden = true;
+      els.workLink.removeAttribute("href");
+      els.workLink.textContent = "";
+      els.workLinkWrap.hidden = true;
       els.worksGallery.replaceChildren();
     }
   }

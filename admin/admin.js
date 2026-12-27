@@ -49,6 +49,8 @@
     projTypeEn: document.getElementById("projTypeEn"),
     projDescEs: document.getElementById("projDescEs"),
     projDescEn: document.getElementById("projDescEn"),
+    projUrl: document.getElementById("projUrl"),
+    projUrlLabel: document.getElementById("projUrlLabel"),
     projIdPreview: document.getElementById("projIdPreview"),
     projectDropZone: document.getElementById("projectDropZone"),
     projectFileInput: document.getElementById("projectFileInput"),
@@ -78,6 +80,8 @@
     contactEmailInput: document.getElementById("contactEmailInput"),
     contactIgHandleInput: document.getElementById("contactIgHandleInput"),
     contactIgUrlInput: document.getElementById("contactIgUrlInput"),
+    contactIgHandle2Input: document.getElementById("contactIgHandle2Input"),
+    contactIgUrl2Input: document.getElementById("contactIgUrl2Input"),
     contactNoteEs: document.getElementById("contactNoteEs"),
     contactNoteEn: document.getElementById("contactNoteEn"),
   };
@@ -844,6 +848,8 @@
     els.projTypeEn.value = getLocalized(proj.type, "en");
     els.projDescEs.value = getLocalized(proj.description, "es");
     els.projDescEn.value = getLocalized(proj.description, "en");
+    els.projUrl.value = proj.url || "";
+    els.projUrlLabel.value = proj.urlLabel || "";
     els.projIdPreview.textContent = `#trabajos/${proj.id}`;
     renderProjectImagesGrid(proj);
   }
@@ -939,9 +945,18 @@
   function renderContacto() {
     if (!state.data) return;
     const c = state.data.contact || {};
+    const list =
+      Array.isArray(c.instagrams) && c.instagrams.length
+        ? c.instagrams
+        : [{ handle: c.instagramHandle || "", url: c.instagramUrl || "" }];
+    const ig1 = list[0] || {};
+    const ig2 = list[1] || {};
+
     els.contactEmailInput.value = c.email || "";
-    els.contactIgHandleInput.value = c.instagramHandle || "";
-    els.contactIgUrlInput.value = c.instagramUrl || "";
+    els.contactIgHandleInput.value = ig1.handle || "";
+    els.contactIgUrlInput.value = ig1.url || "";
+    els.contactIgHandle2Input.value = ig2.handle || "";
+    els.contactIgUrl2Input.value = ig2.url || "";
     els.contactNoteEs.value = getLocalized(c.note, "es");
     els.contactNoteEn.value = getLocalized(c.note, "en");
   }
@@ -1029,6 +1044,8 @@
         type: { es: "Identidad", en: "Identity" },
         year: String(new Date().getFullYear()),
         description: { es: "", en: "" },
+        url: "",
+        urlLabel: "",
         images: [],
       });
       state.selectedProjectIndex = 0;
@@ -1095,6 +1112,18 @@
       const proj = getActiveProj();
       if (!proj) return;
       ensureLocalized(proj, "description").en = els.projDescEn.value;
+      setDirty(true);
+    });
+    els.projUrl.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      proj.url = els.projUrl.value.trim();
+      setDirty(true);
+    });
+    els.projUrlLabel.addEventListener("input", () => {
+      const proj = getActiveProj();
+      if (!proj) return;
+      proj.urlLabel = els.projUrlLabel.value.trim();
       setDirty(true);
     });
 
@@ -1184,16 +1213,26 @@
       ensureObj(state.data, "contact").email = els.contactEmailInput.value.trim();
       setDirty(true);
     });
-    els.contactIgHandleInput.addEventListener("input", () => {
+    const syncInstagrams = () => {
       if (!state.data) return;
-      ensureObj(state.data, "contact").instagramHandle = els.contactIgHandleInput.value.trim();
+      const c = ensureObj(state.data, "contact");
+      const list = [];
+      const h1 = els.contactIgHandleInput.value.trim();
+      const u1 = els.contactIgUrlInput.value.trim();
+      if (h1 || u1) list.push({ handle: h1, url: u1 });
+      const h2 = els.contactIgHandle2Input.value.trim();
+      const u2 = els.contactIgUrl2Input.value.trim();
+      if (h2 || u2) list.push({ handle: h2, url: u2 });
+      c.instagrams = list;
+      c.instagramHandle = h1;
+      c.instagramUrl = u1;
       setDirty(true);
-    });
-    els.contactIgUrlInput.addEventListener("input", () => {
-      if (!state.data) return;
-      ensureObj(state.data, "contact").instagramUrl = els.contactIgUrlInput.value.trim();
-      setDirty(true);
-    });
+    };
+
+    els.contactIgHandleInput.addEventListener("input", syncInstagrams);
+    els.contactIgUrlInput.addEventListener("input", syncInstagrams);
+    els.contactIgHandle2Input.addEventListener("input", syncInstagrams);
+    els.contactIgUrl2Input.addEventListener("input", syncInstagrams);
     els.contactNoteEs.addEventListener("input", () => {
       if (!state.data) return;
       ensureLocalized(ensureObj(state.data, "contact"), "note").es = els.contactNoteEs.value;

@@ -159,6 +159,17 @@
             </label>
           </div>
 
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Link a la web (opcional)</span>
+              <input type="url" id="projUrl" placeholder="https://ejemplo.com">
+            </label>
+            <label class="field">
+              <span>Texto del link (opcional)</span>
+              <input type="text" id="projUrlLabel" placeholder="ej. espacioceramica.com">
+            </label>
+          </div>
+
           <div class="field-meta">
             <span class="muted-text">Identificador (URL): <code id="projIdPreview"></code></span>
           </div>
@@ -327,20 +338,30 @@
       </div>
 
       <div class="card form-stack">
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="contactEmailInput" placeholder="dangelomercedes@gmail.com">
+        </label>
         <div class="form-grid-2">
           <label class="field">
-            <span>Email</span>
-            <input type="email" id="contactEmailInput" placeholder="dangelomercedes@gmail.com">
-          </label>
-          <label class="field">
-            <span>Instagram (@usuario)</span>
+            <span>Instagram 1 — Usuario (@…)</span>
             <input type="text" id="contactIgHandleInput" placeholder="@estudio_pm_estudio">
           </label>
+          <label class="field">
+            <span>Instagram 1 — URL</span>
+            <input type="url" id="contactIgUrlInput" placeholder="https://www.instagram.com/estudio_pm_estudio/">
+          </label>
         </div>
-        <label class="field">
-          <span>URL de Instagram</span>
-          <input type="url" id="contactIgUrlInput" placeholder="https://www.instagram.com/estudio_pm_estudio/">
-        </label>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Instagram 2 — Usuario (@…, opcional)</span>
+            <input type="text" id="contactIgHandle2Input" placeholder="@hay_ediciones_hay">
+          </label>
+          <label class="field">
+            <span>Instagram 2 — URL (opcional)</span>
+            <input type="url" id="contactIgUrl2Input" placeholder="https://www.instagram.com/hay_ediciones_hay/">
+          </label>
+        </div>
         <div class="form-grid-2">
           <label class="field">
             <span>Nota de contacto (Español, opcional)</span>

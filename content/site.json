@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "Mercedes D'Angelo",
-    "brandLabel": "mercedes d’angelo",
+    "brandLabel": "Mercedes D’Angelo",
     "description": {
       "es": "PM — Estudio de diseño gráfico de Mercedes D'Angelo en Buenos Aires.",
       "en": "PM — Graphic design studio of Mercedes D'Angelo in Buenos Aires."
@@ -247,71 +247,91 @@
       "images": [
         {
           "src": "assets/proyectos/hay/01.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 01"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 01",
+          "avif": "assets/proyectos/hay/01.avif"
         },
         {
           "src": "assets/proyectos/hay/02.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 02"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 02",
+          "avif": "assets/proyectos/hay/02.avif"
         },
         {
           "src": "assets/proyectos/hay/03.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 03"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 03",
+          "avif": "assets/proyectos/hay/03.avif"
         },
         {
           "src": "assets/proyectos/hay/04.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 04"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 04",
+          "avif": "assets/proyectos/hay/04.avif"
         },
         {
           "src": "assets/proyectos/hay/05.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 05"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 05",
+          "avif": "assets/proyectos/hay/05.avif"
         },
         {
           "src": "assets/proyectos/hay/06.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 06"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 06",
+          "avif": "assets/proyectos/hay/06.avif"
         },
         {
           "src": "assets/proyectos/hay/07.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 07"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 07",
+          "avif": "assets/proyectos/hay/07.avif"
         },
         {
           "src": "assets/proyectos/hay/08.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 08"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 08",
+          "avif": "assets/proyectos/hay/08.avif"
         },
         {
           "src": "assets/proyectos/hay/09.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 09"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 09",
+          "avif": "assets/proyectos/hay/09.avif"
         },
         {
           "src": "assets/proyectos/hay/10.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 10"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 10",
+          "avif": "assets/proyectos/hay/10.avif"
         },
         {
           "src": "assets/proyectos/hay/11.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "HAY — 11"
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 11",
+          "avif": "assets/proyectos/hay/11.avif"
+        },
+        {
+          "src": "assets/proyectos/hay/12.jpg",
+          "width": 1400,
+          "height": 1749,
+          "alt": "HAY — 12",
+          "avif": "assets/proyectos/hay/12.avif"
         }
-      ]
+      ],
+      "url": "",
+      "urlLabel": ""
     },
     {
       "id": "cora",
@@ -328,59 +348,63 @@
       "images": [
         {
           "src": "assets/proyectos/cora/01.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 01"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 01",
+          "avif": "assets/proyectos/cora/01.avif"
         },
         {
           "src": "assets/proyectos/cora/02.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 02"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 02",
+          "avif": "assets/proyectos/cora/02.avif"
         },
         {
           "src": "assets/proyectos/cora/03.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 03"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 03",
+          "avif": "assets/proyectos/cora/03.avif"
         },
         {
           "src": "assets/proyectos/cora/04.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 04"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 04",
+          "avif": "assets/proyectos/cora/04.avif"
         },
         {
           "src": "assets/proyectos/cora/05.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 05"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 05",
+          "avif": "assets/proyectos/cora/05.avif"
         },
         {
           "src": "assets/proyectos/cora/06.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 06"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 06",
+          "avif": "assets/proyectos/cora/06.avif"
         },
         {
           "src": "assets/proyectos/cora/07.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 07"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 07",
+          "avif": "assets/proyectos/cora/07.avif"
         },
         {
           "src": "assets/proyectos/cora/08.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 08"
-        },
-        {
-          "src": "assets/proyectos/cora/09.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "CORA — 09"
+          "width": 1400,
+          "height": 1749,
+          "alt": "CORA — 08",
+          "avif": "assets/proyectos/cora/08.avif"
         }
-      ]
+      ],
+      "url": "",
+      "urlLabel": ""
     },
     {
       "id": "espacio-ceramica",
@@ -397,29 +421,42 @@
       "images": [
         {
           "src": "assets/proyectos/espacio-ceramica/01.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Espacio Cerámica — 01"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Espacio Cerámica — 01",
+          "avif": "assets/proyectos/espacio-ceramica/01.avif"
         },
         {
           "src": "assets/proyectos/espacio-ceramica/02.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Espacio Cerámica — 02"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Espacio Cerámica — 02",
+          "avif": "assets/proyectos/espacio-ceramica/02.avif"
         },
         {
           "src": "assets/proyectos/espacio-ceramica/03.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Espacio Cerámica — 03"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Espacio Cerámica — 03",
+          "avif": "assets/proyectos/espacio-ceramica/03.avif"
         },
         {
           "src": "assets/proyectos/espacio-ceramica/04.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Espacio Cerámica — 04"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Espacio Cerámica — 04",
+          "avif": "assets/proyectos/espacio-ceramica/04.avif"
+        },
+        {
+          "src": "assets/proyectos/espacio-ceramica/05.jpg",
+          "width": 1400,
+          "height": 1749,
+          "alt": "Espacio Cerámica — 05",
+          "avif": "assets/proyectos/espacio-ceramica/05.avif"
         }
-      ]
+      ],
+      "url": "",
+      "urlLabel": ""
     },
     {
       "id": "brava",
@@ -436,23 +473,35 @@
       "images": [
         {
           "src": "assets/proyectos/brava/01.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "BRAVA — 01"
+          "width": 1400,
+          "height": 1749,
+          "alt": "BRAVA — 01",
+          "avif": "assets/proyectos/brava/01.avif"
         },
         {
           "src": "assets/proyectos/brava/02.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "BRAVA — 02"
+          "width": 1400,
+          "height": 1749,
+          "alt": "BRAVA — 02",
+          "avif": "assets/proyectos/brava/02.avif"
         },
         {
           "src": "assets/proyectos/brava/03.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "BRAVA — 03"
+          "width": 1400,
+          "height": 1749,
+          "alt": "BRAVA — 03",
+          "avif": "assets/proyectos/brava/03.avif"
+        },
+        {
+          "src": "assets/proyectos/brava/04.jpg",
+          "width": 1400,
+          "height": 1749,
+          "alt": "BRAVA — 04",
+          "avif": "assets/proyectos/brava/04.avif"
         }
-      ]
+      ],
+      "url": "",
+      "urlLabel": ""
     },
     {
       "id": "grazzia",
@@ -469,23 +518,35 @@
       "images": [
         {
           "src": "assets/proyectos/grazzia/01.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Grazzia — 01"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Grazzia — 01",
+          "avif": "assets/proyectos/grazzia/01.avif"
         },
         {
           "src": "assets/proyectos/grazzia/02.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Grazzia — 02"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Grazzia — 02",
+          "avif": "assets/proyectos/grazzia/02.avif"
         },
         {
           "src": "assets/proyectos/grazzia/03.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Grazzia — 03"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Grazzia — 03",
+          "avif": "assets/proyectos/grazzia/03.avif"
+        },
+        {
+          "src": "assets/proyectos/grazzia/04.jpg",
+          "width": 1400,
+          "height": 1749,
+          "alt": "Grazzia — 04",
+          "avif": "assets/proyectos/grazzia/04.avif"
         }
-      ]
+      ],
+      "url": "",
+      "urlLabel": ""
     },
     {
       "id": "mutuo",
@@ -502,29 +563,35 @@
       "images": [
         {
           "src": "assets/proyectos/mutuo/01.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Mutuo — 01"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Mutuo — 01",
+          "avif": "assets/proyectos/mutuo/01.avif"
         },
         {
           "src": "assets/proyectos/mutuo/02.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Mutuo — 02"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Mutuo — 02",
+          "avif": "assets/proyectos/mutuo/02.avif"
         },
         {
           "src": "assets/proyectos/mutuo/03.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Mutuo — 03"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Mutuo — 03",
+          "avif": "assets/proyectos/mutuo/03.avif"
         },
         {
           "src": "assets/proyectos/mutuo/04.jpg",
-          "width": 497,
-          "height": 622,
-          "alt": "Mutuo — 04"
+          "width": 1400,
+          "height": 1749,
+          "alt": "Mutuo — 04",
+          "avif": "assets/proyectos/mutuo/04.avif"
         }
-      ]
+      ],
+      "url": "",
+      "urlLabel": ""
     }
   ],
   "info": {
@@ -592,6 +659,16 @@
     "note": {
       "es": "",
       "en": ""
-    }
+    },
+    "instagrams": [
+      {
+        "handle": "@estudio_pm_estudio",
+        "url": "https://www.instagram.com/estudio_pm_estudio/"
+      },
+      {
+        "handle": "@hay_ediciones_hay",
+        "url": "https://www.instagram.com/hay_ediciones_hay/"
+      }
+    ]
   }
 }
