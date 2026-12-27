@@ -670,5 +670,11 @@
         "url": "https://www.instagram.com/hay_ediciones_hay/"
       }
     ]
+  },
+  "analytics": {
+    "measurementId": "",
+    "propertyId": "",
+    "oauthClientId": "",
+    "dashboardUrl": "https://analytics.google.com/"
   }
 }

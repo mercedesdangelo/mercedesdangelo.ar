@@ -50,8 +50,16 @@ mercedesdangelo/
    - **Portadas (Landing):** subir nuevas portadas, editar el texto alternativo o eliminar imágenes.
    - **Trabajos (Proyectos):** crear, reordenar o eliminar proyectos, editar nombre/tipología/año y subir/reordenar sus imágenes.
    - **Textos:** editar el párrafo superior del Landing, la bio en español/inglés de Info y los metadatos SEO.
-   - **Contacto:** actualizar mail, usuario/URL de Instagram y nota opcional.
+   - **Contacto:** actualizar mail, cuentas de Instagram y nota opcional.
+   - **Analíticas:** configurar Google Analytics 4 (`Measurement ID`, `Property ID`, `Google OAuth Client ID` y acceso directo a Google Analytics), y consultar el resumen de visitas, usuarios únicos, países y páginas más vistas desde el panel.
 5. Hacé clic en **Publicar cambios en GitHub**. Todos los cambios se suben en un único commit atómico y tu sitio se actualiza automáticamente en ~1 minuto.
+
+## Configurar Google Analytics 4
+
+1. Entrá a [analytics.google.com](https://analytics.google.com/) y creá una propiedad GA4 para `mercedesdangelo.ar`.
+2. Copiá el **Measurement ID** (`G-XXXXXXXXXX`) desde **Administrar → Flujos de datos → Web** y el **Property ID** (solo números) desde **Administrar → Detalles de la propiedad**.
+3. Pegalos en `/admin/` → pestaña **Analíticas** y publicá los cambios en GitHub. El sitio público activa el seguimiento automáticamente en cada vista (`/` Landing, `/trabajos/<proyecto>`, `/info` y apertura de Contacto).
+4. *(Opcional, para ver el resumen de visitas y países dentro de `/admin/`):* en Google Cloud Console habilitá la **Google Analytics Data API**, creá un **ID de cliente OAuth 2.0 (Aplicación web)** autorizando el origen `https://mercedesdangelo.ar`, y pegalo en **Google OAuth Client ID** dentro de `/admin/` → **Analíticas**.
 
 ## Optimización de imágenes
 

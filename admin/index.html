@@ -6,6 +6,7 @@
   <title>Admin — Mercedes D'Angelo</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="admin.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -86,6 +87,9 @@
       </button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="contacto">
         Contacto
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="analiticas">
+        Analíticas
       </button>
     </nav>
 
@@ -372,6 +376,126 @@
             <textarea id="contactNoteEn" rows="3" placeholder="Optional short note about availability or inquiries…"></textarea>
           </label>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB: ANALÍTICAS -->
+    <section id="tab-analiticas" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Analíticas (Google Analytics 4)</h2>
+          <p class="muted-text">Consultá la cantidad de visitas, usuarios únicos, países y proyectos más vistos, o abrí el panel completo de Google Analytics.</p>
+        </div>
+        <a id="openGaBtn" class="btn btn-primary" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Abrir Google Analytics &#8599;</a>
+      </div>
+
+      <div class="card form-stack">
+        <div class="analytics-toolbar">
+          <label class="field analytics-range-field">
+            <span>Período</span>
+            <select id="gaDateRange">
+              <option value="7daysAgo">Últimos 7 días</option>
+              <option value="30daysAgo" selected>Últimos 30 días</option>
+              <option value="90daysAgo">Últimos 90 días</option>
+              <option value="365daysAgo">Último año</option>
+            </select>
+          </label>
+          <div class="analytics-actions">
+            <button type="button" id="gaConnectBtn" class="btn btn-primary">Conectar con Google y ver métricas</button>
+            <button type="button" id="gaRefreshBtn" class="btn btn-ghost" hidden>Actualizar</button>
+          </div>
+        </div>
+
+        <p id="gaReportStatus" class="muted-text">Configurá abajo tu Property ID y Google OAuth Client ID para visualizar el resumen de visitas y países desde este panel.</p>
+
+        <div id="gaKpiGrid" class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Visitas (Sesiones)</span>
+            <span id="gaSessions" class="kpi-value">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Usuarios únicos</span>
+            <span id="gaUsers" class="kpi-value">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Páginas vistas</span>
+            <span id="gaPageViews" class="kpi-value">—</span>
+          </div>
+        </div>
+
+        <div class="analytics-tables-grid">
+          <div class="analytics-table-wrap">
+            <h3>Países</h3>
+            <table class="analytics-table">
+              <thead>
+                <tr>
+                  <th>País</th>
+                  <th class="num">Visitas</th>
+                  <th class="num">Usuarios</th>
+                  <th class="num">%</th>
+                </tr>
+              </thead>
+              <tbody id="gaCountriesBody">
+                <tr>
+                  <td colspan="4" class="empty-cell">Conectá con Google para ver los países.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="analytics-table-wrap">
+            <h3>Secciones y proyectos más vistos</h3>
+            <table class="analytics-table">
+              <thead>
+                <tr>
+                  <th>Página</th>
+                  <th class="num">Vistas</th>
+                </tr>
+              </thead>
+              <tbody id="gaPagesBody">
+                <tr>
+                  <td colspan="2" class="empty-cell">Conectá con Google para ver las páginas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <h3>Configuración de Google Analytics 4</h3>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Measurement ID (ID de medición GA4)</span>
+            <input type="text" id="gaMeasurementId" placeholder="G-XXXXXXXXXX" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Property ID (ID numérico de propiedad GA4)</span>
+            <input type="text" id="gaPropertyId" placeholder="Ej. 412345678" autocomplete="off">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Google OAuth Client ID (para ver el resumen aquí)</span>
+            <input type="text" id="gaOAuthClientId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>URL directa de Google Analytics</span>
+            <input type="url" id="gaDashboardUrl" placeholder="https://analytics.google.com/" autocomplete="off">
+          </label>
+        </div>
+        <p class="help-text">Después de editar estos campos, hacé clic en <strong>Publicar cambios en GitHub</strong> para activar el seguimiento en <code>mercedesdangelo.ar</code>.</p>
+
+        <details class="token-guide">
+          <summary>¿Cómo configurar Google Analytics 4 y ver visitas y países desde este panel?</summary>
+          <ol>
+            <li>Ingresá a <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer"><strong>analytics.google.com</strong></a> y creá una propiedad GA4 para <code>mercedesdangelo.ar</code>.</li>
+            <li>En <strong>Administrar → Flujos de datos → Web</strong>, copiá el <strong>ID de medición</strong> (empieza con <code>G-</code>) y pegalo en <strong>Measurement ID</strong>.</li>
+            <li>En <strong>Administrar → Detalles de la propiedad</strong>, copiá el <strong>ID de la propiedad</strong> (solo números) y pegalo en <strong>Property ID</strong>.</li>
+            <li><em>(Opcional, para ver las tablas de visitas y países aquí mismo):</em> en <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer"><strong>Google Cloud Console</strong></a> creá un proyecto, habilitá la <strong>Google Analytics Data API</strong> y creá un <strong>ID de cliente OAuth 2.0</strong> (tipo <em>Aplicación web</em>) autorizando el origen <code>https://mercedesdangelo.ar</code>. Pegalo en <strong>Google OAuth Client ID</strong>.</li>
+            <li>Guardá y publicá los cambios. Desde ese momento podés ver métricas en vivo acá o entrar directo con <strong>Abrir Google Analytics &#8599;</strong>.</li>
+          </ol>
+        </details>
       </div>
     </section>
   </main>

@@ -51,6 +51,8 @@
     targetScrollLeft: 0,
     rafId: null,
     isWheelAnimating: false,
+    analyticsId: null,
+    lastTrackedPath: null,
   };
 
   const els = {
@@ -176,6 +178,49 @@
     } else if (window.location.hash !== (value ? `#${value}` : "")) {
       window.history.pushState(null, "", target);
     }
+  }
+
+  /* ===========================
+     GOOGLE ANALYTICS 4 (DYNAMIC)
+     =========================== */
+
+  function initAnalytics(analyticsConfig) {
+    if (!analyticsConfig || typeof analyticsConfig !== "object") return;
+    const id = String(analyticsConfig.measurementId || "").trim();
+    if (!/^G-[A-Z0-9]+$/i.test(id)) return;
+    if (state.analyticsId === id) return;
+
+    state.analyticsId = id;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.appendChild(script);
+
+    window.gtag("js", new Date());
+    window.gtag("config", id, { send_page_view: false });
+  }
+
+  function trackPageView(viewName, projectId = null) {
+    if (!state.analyticsId || typeof window.gtag !== "function") return;
+    let pagePath = "/";
+    if (viewName === "trabajos") {
+      pagePath = projectId ? `/trabajos/${projectId}` : "/trabajos";
+    } else if (viewName === "info") {
+      pagePath = "/info";
+    }
+    if (state.lastTrackedPath === pagePath) return;
+    state.lastTrackedPath = pagePath;
+
+    window.gtag("event", "page_view", {
+      page_path: pagePath,
+      page_title: document.title,
+      page_location: `${window.location.origin}${pagePath}`,
+    });
   }
 
   /* ===========================
@@ -596,6 +641,7 @@
       }
       if (updateHash && state.view === "trabajos") {
         setHash(`trabajos/${activeProject.id}`, true);
+        trackPageView("trabajos", activeProject.id);
       }
     } else {
       els.wptName.textContent = "";
@@ -704,6 +750,9 @@
     els.contactDrawer.setAttribute("aria-hidden", "false");
     els.body.classList.add("contact-open");
     updateNavState();
+    if (state.analyticsId && typeof window.gtag === "function") {
+      window.gtag("event", "open_contact");
+    }
   }
 
   function closeContact() {
@@ -738,11 +787,14 @@
         const hashVal = state.activeProjectId ? `trabajos/${state.activeProjectId}` : "trabajos";
         setHash(hashVal, false);
       }
+      trackPageView("trabajos", state.activeProjectId);
     } else if (viewName === "info") {
       window.scrollTo(0, 0);
       if (updateHash) setHash("info", false);
+      trackPageView("info");
     } else {
       if (updateHash) setHash("", false);
+      trackPageView("landing");
     }
 
     updateNavState();
@@ -829,6 +881,7 @@
       const data = await loadSiteData();
       state.data = data;
 
+      initAnalytics(data.analytics);
       applyMetaAndUiStrings(data);
       renderLandingAbout(data);
       renderLandingGallery(data);

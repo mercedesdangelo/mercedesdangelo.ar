@@ -14,6 +14,7 @@
     pendingDeletes: new Set(),
     objectUrls: [],
     sizeNotes: new Map(),
+    gaAccessToken: null,
   };
 
   const els = {
@@ -84,6 +85,20 @@
     contactIgUrl2Input: document.getElementById("contactIgUrl2Input"),
     contactNoteEs: document.getElementById("contactNoteEs"),
     contactNoteEn: document.getElementById("contactNoteEn"),
+    openGaBtn: document.getElementById("openGaBtn"),
+    gaDateRange: document.getElementById("gaDateRange"),
+    gaConnectBtn: document.getElementById("gaConnectBtn"),
+    gaRefreshBtn: document.getElementById("gaRefreshBtn"),
+    gaReportStatus: document.getElementById("gaReportStatus"),
+    gaSessions: document.getElementById("gaSessions"),
+    gaUsers: document.getElementById("gaUsers"),
+    gaPageViews: document.getElementById("gaPageViews"),
+    gaCountriesBody: document.getElementById("gaCountriesBody"),
+    gaPagesBody: document.getElementById("gaPagesBody"),
+    gaMeasurementId: document.getElementById("gaMeasurementId"),
+    gaPropertyId: document.getElementById("gaPropertyId"),
+    gaOAuthClientId: document.getElementById("gaOAuthClientId"),
+    gaDashboardUrl: document.getElementById("gaDashboardUrl"),
   };
 
   /* ===========================
@@ -961,6 +976,240 @@
     els.contactNoteEn.value = getLocalized(c.note, "en");
   }
 
+  /* ===========================
+     RENDER: ANALÍTICAS (GA4)
+     =========================== */
+
+  function updateGaOpenLink() {
+    const a = (state.data && state.data.analytics) || {};
+    const customUrl = String(a.dashboardUrl || "").trim();
+    const propId = String(a.propertyId || "").trim().replace(/[^0-9]/g, "");
+
+    if (customUrl && customUrl !== "https://analytics.google.com/") {
+      els.openGaBtn.href = customUrl;
+    } else if (propId) {
+      els.openGaBtn.href = `https://analytics.google.com/analytics/web/#/p${propId}/reports/intelligenthome`;
+    } else {
+      els.openGaBtn.href = "https://analytics.google.com/";
+    }
+  }
+
+  function renderAnalyticsConfig() {
+    if (!state.data) return;
+    const a = state.data.analytics || {};
+    els.gaMeasurementId.value = a.measurementId || "";
+    els.gaPropertyId.value = a.propertyId || "";
+    els.gaOAuthClientId.value = a.oauthClientId || "";
+    els.gaDashboardUrl.value = a.dashboardUrl || "https://analytics.google.com/";
+    updateGaOpenLink();
+  }
+
+  function setGaStatus(msg, isError = false) {
+    els.gaReportStatus.textContent = msg;
+    els.gaReportStatus.style.color = isError ? "var(--err-ink)" : "var(--muted)";
+  }
+
+  function formatNumber(n) {
+    return Number(n || 0).toLocaleString("es-AR");
+  }
+
+  async function runGaReport(propertyId, body) {
+    const url = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${state.gaAccessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const j = await res.json();
+        detail = (j.error && j.error.message) || "";
+      } catch {
+        detail = await res.text();
+      }
+      const err = new Error(detail || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  }
+
+  async function fetchGaSummary() {
+    if (!state.data || !state.gaAccessToken) return;
+    const a = state.data.analytics || {};
+    const propId = String(a.propertyId || "").trim().replace(/^properties\//, "");
+    if (!propId || !/^\d+$/.test(propId)) {
+      setGaStatus("Ingresá un Property ID numérico válido (ej. 412345678) en la configuración de abajo.", true);
+      return;
+    }
+
+    const startDate = els.gaDateRange.value || "30daysAgo";
+    const dateRanges = [{ startDate, endDate: "today" }];
+    setGaStatus("Cargando métricas de Google Analytics…");
+    els.gaRefreshBtn.disabled = true;
+
+    try {
+      const [countriesRes, pagesRes] = await Promise.all([
+        runGaReport(propId, {
+          dateRanges,
+          dimensions: [{ name: "country" }],
+          metrics: [{ name: "sessions" }, { name: "totalUsers" }, { name: "screenPageViews" }],
+          orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+          limit: 20,
+        }),
+        runGaReport(propId, {
+          dateRanges,
+          dimensions: [{ name: "pagePath" }],
+          metrics: [{ name: "screenPageViews" }, { name: "sessions" }],
+          orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
+          limit: 10,
+        }),
+      ]);
+
+      const cRows = countriesRes.rows || [];
+      let totalSessions = 0;
+      let totalUsers = 0;
+      let totalPageViews = 0;
+
+      const parsedCountries = cRows.map((row) => {
+        const rawCountry = (row.dimensionValues && row.dimensionValues[0] && row.dimensionValues[0].value) || "(not set)";
+        const country = rawCountry === "(not set)" ? "Sin identificar" : rawCountry;
+        const sessions = Number((row.metricValues && row.metricValues[0] && row.metricValues[0].value) || 0);
+        const users = Number((row.metricValues && row.metricValues[1] && row.metricValues[1].value) || 0);
+        const views = Number((row.metricValues && row.metricValues[2] && row.metricValues[2].value) || 0);
+        totalSessions += sessions;
+        totalUsers += users;
+        totalPageViews += views;
+        return { country, sessions, users, views };
+      });
+
+      els.gaSessions.textContent = formatNumber(totalSessions);
+      els.gaUsers.textContent = formatNumber(totalUsers);
+      els.gaPageViews.textContent = formatNumber(totalPageViews);
+
+      // Render countries table
+      if (!parsedCountries.length) {
+        els.gaCountriesBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Sin datos todavía para este período.</td></tr>';
+      } else {
+        const frag = document.createDocumentFragment();
+        parsedCountries.forEach((item) => {
+          const pct = totalSessions > 0 ? Math.round((item.sessions / totalSessions) * 100) : 0;
+          const tr = document.createElement("tr");
+
+          const tdCountry = document.createElement("td");
+          tdCountry.className = "country-name-cell";
+          const nameSpan = document.createElement("div");
+          nameSpan.textContent = item.country;
+          const barTrack = document.createElement("div");
+          barTrack.className = "country-bar-track";
+          const barFill = document.createElement("div");
+          barFill.className = "country-bar-fill";
+          barFill.style.width = `${pct}%`;
+          barTrack.appendChild(barFill);
+          tdCountry.append(nameSpan, barTrack);
+
+          const tdSessions = document.createElement("td");
+          tdSessions.className = "num";
+          tdSessions.textContent = formatNumber(item.sessions);
+
+          const tdUsers = document.createElement("td");
+          tdUsers.className = "num";
+          tdUsers.textContent = formatNumber(item.users);
+
+          const tdPct = document.createElement("td");
+          tdPct.className = "num";
+          tdPct.textContent = `${pct}%`;
+
+          tr.append(tdCountry, tdSessions, tdUsers, tdPct);
+          frag.appendChild(tr);
+        });
+        els.gaCountriesBody.replaceChildren(frag);
+      }
+
+      // Render top pages table
+      const pRows = pagesRes.rows || [];
+      if (!pRows.length) {
+        els.gaPagesBody.innerHTML = '<tr><td colspan="2" class="empty-cell">Sin datos todavía para este período.</td></tr>';
+      } else {
+        const pFrag = document.createDocumentFragment();
+        pRows.forEach((row) => {
+          const path = (row.dimensionValues && row.dimensionValues[0] && row.dimensionValues[0].value) || "/";
+          const views = Number((row.metricValues && row.metricValues[0] && row.metricValues[0].value) || 0);
+          const tr = document.createElement("tr");
+          const tdPath = document.createElement("td");
+          const code = document.createElement("code");
+          code.textContent = path;
+          tdPath.appendChild(code);
+          const tdViews = document.createElement("td");
+          tdViews.className = "num";
+          tdViews.textContent = formatNumber(views);
+          tr.append(tdPath, tdViews);
+          pFrag.appendChild(tr);
+        });
+        els.gaPagesBody.replaceChildren(pFrag);
+      }
+
+      els.gaRefreshBtn.hidden = false;
+      setGaStatus(`Resumen actualizado (${new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}).`);
+    } catch (err) {
+      if (err.status === 401) {
+        state.gaAccessToken = null;
+        els.gaRefreshBtn.hidden = true;
+        setGaStatus("La sesión de Google expiró. Volvé a hacer clic en «Conectar con Google y ver métricas».", true);
+      } else if (err.status === 403) {
+        setGaStatus(
+          "Sin permiso para leer esta propiedad. Verificá que la Google Analytics Data API esté habilitada en Cloud Console y que tu cuenta tenga acceso a esta propiedad.",
+          true
+        );
+      } else if (err.status === 404) {
+        setGaStatus("No se encontró el Property ID indicado. Revisá el número en Google Analytics.", true);
+      } else {
+        setGaStatus(`Error al consultar Google Analytics: ${err.message}`, true);
+      }
+    } finally {
+      els.gaRefreshBtn.disabled = false;
+    }
+  }
+
+  function connectGoogleAnalytics() {
+    const a = (state.data && state.data.analytics) || {};
+    const clientId = String(a.oauthClientId || "").trim();
+    const propId = String(a.propertyId || "").trim().replace(/^properties\//, "");
+
+    if (!propId || !/^\d+$/.test(propId)) {
+      setGaStatus("Primero completá tu Property ID numérico en la configuración de abajo.", true);
+      els.gaPropertyId.focus();
+      return;
+    }
+    if (!clientId) {
+      setGaStatus("Primero completá tu Google OAuth Client ID en la configuración de abajo (ver guía paso a paso).", true);
+      els.gaOAuthClientId.focus();
+      return;
+    }
+    if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+      setGaStatus("No se pudo cargar la librería de inicio de sesión de Google. Verificá tu conexión o desactivá bloqueadores.", true);
+      return;
+    }
+
+    const tokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "https://www.googleapis.com/auth/analytics.readonly",
+      callback: (resp) => {
+        if (resp && resp.access_token) {
+          state.gaAccessToken = resp.access_token;
+          fetchGaSummary();
+        } else if (resp && resp.error) {
+          setGaStatus(`Autorización cancelada o fallida (${resp.error}).`, true);
+        }
+      },
+    });
+    tokenClient.requestAccessToken();
+  }
+
   function renderAll() {
     if (!state.data) return;
     renderCovers();
@@ -968,6 +1217,7 @@
     renderProjectEditor();
     renderTextos();
     renderContacto();
+    renderAnalyticsConfig();
   }
 
   /* ===========================
@@ -1242,6 +1492,35 @@
       if (!state.data) return;
       ensureLocalized(ensureObj(state.data, "contact"), "note").en = els.contactNoteEn.value;
       setDirty(true);
+    });
+
+    // Analíticas (GA4)
+    els.gaMeasurementId.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "analytics").measurementId = els.gaMeasurementId.value.trim();
+      setDirty(true);
+    });
+    els.gaPropertyId.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "analytics").propertyId = els.gaPropertyId.value.trim();
+      updateGaOpenLink();
+      setDirty(true);
+    });
+    els.gaOAuthClientId.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "analytics").oauthClientId = els.gaOAuthClientId.value.trim();
+      setDirty(true);
+    });
+    els.gaDashboardUrl.addEventListener("input", () => {
+      if (!state.data) return;
+      ensureObj(state.data, "analytics").dashboardUrl = els.gaDashboardUrl.value.trim();
+      updateGaOpenLink();
+      setDirty(true);
+    });
+    els.gaConnectBtn.addEventListener("click", connectGoogleAnalytics);
+    els.gaRefreshBtn.addEventListener("click", fetchGaSummary);
+    els.gaDateRange.addEventListener("change", () => {
+      if (state.gaAccessToken) fetchGaSummary();
     });
 
     window.addEventListener("beforeunload", (e) => {
