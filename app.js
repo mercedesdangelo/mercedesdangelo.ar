@@ -503,7 +503,9 @@
   }
 
   function renderMobileAccordion(accordion, project) {
-    const frag = document.createDocumentFragment();
+    const inner = document.createElement("div");
+    inner.className = "work-accordion-inner";
+
     const desc = getText(project.description).trim();
     const projectUrl = normalizeUrl(project.url);
     if (desc) {
@@ -511,7 +513,7 @@
       p.className = "work-accordion-desc";
       if (projectUrl) p.classList.add("has-link");
       p.textContent = desc;
-      frag.appendChild(p);
+      inner.appendChild(p);
     }
     if (projectUrl) {
       const linkWrap = document.createElement("div");
@@ -523,13 +525,14 @@
       a.rel = "noopener noreferrer";
       a.textContent = formatUrlLabel(project.url, project.urlLabel);
       linkWrap.appendChild(a);
-      frag.appendChild(linkWrap);
+      inner.appendChild(linkWrap);
     }
     const gal = document.createElement("div");
     gal.className = "work-accordion-gallery";
     renderProjectImages(gal, project);
-    frag.appendChild(gal);
-    accordion.replaceChildren(frag);
+    inner.appendChild(gal);
+
+    accordion.replaceChildren(inner);
   }
 
   function renderWorksList(data) {
@@ -566,8 +569,14 @@
           state.activeProjectId = null;
           syncWorksSelection(false);
           setHash("trabajos", true);
+          trackPageView("trabajos", null);
         } else {
           selectProject(project.id, true);
+          if (isMobile()) {
+            window.requestAnimationFrame(() => {
+              item.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          }
         }
       });
 
@@ -590,21 +599,44 @@
 
     els.worksList.querySelectorAll(".work-item").forEach((item) => {
       const isMatch = hasActive && item.dataset.id === activeProject.id;
+      const wasOpen = item.classList.contains("is-open");
+      const accordion = item.querySelector(".work-accordion");
+
+      if (accordion) {
+        if (accordion._clearTimer) {
+          window.clearTimeout(accordion._clearTimer);
+          accordion._clearTimer = null;
+        }
+        if (isMatch && isMobile()) {
+          if (!accordion.hasChildNodes() || accordion.dataset.projectId !== activeProject.id || !resetScroll) {
+            renderMobileAccordion(accordion, activeProject);
+            accordion.dataset.projectId = activeProject.id;
+          }
+          if (!wasOpen) {
+            void accordion.offsetHeight;
+          }
+        } else if (accordion.hasChildNodes()) {
+          if (isMobile()) {
+            accordion._clearTimer = window.setTimeout(() => {
+              if (!item.classList.contains("is-open")) {
+                accordion.replaceChildren();
+                delete accordion.dataset.projectId;
+              }
+              accordion._clearTimer = null;
+            }, 380);
+          } else {
+            accordion.replaceChildren();
+            delete accordion.dataset.projectId;
+          }
+        }
+      }
+
       item.classList.toggle("is-open", isMatch);
 
       const row = item.querySelector(".work-row");
       if (row) {
         row.classList.toggle("is-active", isMatch);
         row.setAttribute("aria-expanded", String(isMatch));
-      }
-
-      const accordion = item.querySelector(".work-accordion");
-      if (accordion) {
-        if (isMatch && isMobile()) {
-          renderMobileAccordion(accordion, activeProject);
-        } else if (accordion.hasChildNodes()) {
-          accordion.replaceChildren();
-        }
       }
     });
 
@@ -778,10 +810,20 @@
     els.viewInfo.classList.toggle("is-active", viewName === "info");
 
     if (viewName === "trabajos") {
-      if (projectId || !state.activeProjectId) {
-        selectProject(projectId, false);
+      if (isMobile()) {
+        if (projectId) {
+          selectProject(projectId, false);
+        } else {
+          state.activeProjectId = null;
+          syncWorksSelection(false);
+        }
+        window.scrollTo(0, 0);
       } else {
-        syncWorksSelection(false);
+        if (projectId || !state.activeProjectId) {
+          selectProject(projectId, false);
+        } else {
+          syncWorksSelection(false);
+        }
       }
       if (updateHash) {
         const hashVal = state.activeProjectId ? `trabajos/${state.activeProjectId}` : "trabajos";
@@ -808,7 +850,7 @@
 
     els.navTrabajos.addEventListener("click", () => {
       closeContact();
-      switchView("trabajos", { projectId: state.activeProjectId });
+      switchView("trabajos", { projectId: isMobile() ? null : state.activeProjectId });
     });
 
     els.navInfo.addEventListener("click", () => {
@@ -863,7 +905,11 @@
       if (nowMobile !== lastMobile) {
         lastMobile = nowMobile;
         if (state.view === "trabajos") {
-          syncWorksSelection(false, { resetScroll: false });
+          if (!nowMobile && !state.activeProjectId) {
+            selectProject(null, false);
+          } else {
+            syncWorksSelection(false, { resetScroll: false });
+          }
         }
       }
     });
