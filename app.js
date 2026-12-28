@@ -571,10 +571,13 @@
           setHash("trabajos", true);
           trackPageView("trabajos", null);
         } else {
-          selectProject(project.id, true);
+          const hadOpenOther = isMobile() && Boolean(state.activeProjectId && state.activeProjectId !== project.id);
+          selectProject(project.id, true, { instantCloseOthers: hadOpenOther });
           if (isMobile()) {
-            window.requestAnimationFrame(() => {
-              item.scrollIntoView({ behavior: "smooth", block: "start" });
+            const targetTop = Math.max(0, Math.round(item.getBoundingClientRect().top + window.scrollY - 12));
+            window.scrollTo({
+              top: targetTop,
+              behavior: hadOpenOther ? "auto" : "smooth",
             });
           }
         }
@@ -590,12 +593,14 @@
     els.worksList.replaceChildren(frag);
   }
 
-  function syncWorksSelection(updateHash = false, { resetScroll = true } = {}) {
+  function syncWorksSelection(updateHash = false, { resetScroll = true, instantCloseOthers = false } = {}) {
     const projects = (state.data && state.data.projects) || [];
     const activeProject = projects.find((p) => p.id === state.activeProjectId) || null;
     const hasActive = Boolean(activeProject);
 
     els.worksList.classList.toggle("has-active", hasActive);
+
+    const instantClosed = [];
 
     els.worksList.querySelectorAll(".work-item").forEach((item) => {
       const isMatch = hasActive && item.dataset.id === activeProject.id;
@@ -616,7 +621,7 @@
             void accordion.offsetHeight;
           }
         } else if (accordion.hasChildNodes()) {
-          if (isMobile()) {
+          if (isMobile() && !instantCloseOthers) {
             accordion._clearTimer = window.setTimeout(() => {
               if (!item.classList.contains("is-open")) {
                 accordion.replaceChildren();
@@ -625,6 +630,10 @@
               accordion._clearTimer = null;
             }, 380);
           } else {
+            if (isMobile() && instantCloseOthers) {
+              accordion.classList.add("no-transition");
+              instantClosed.push(accordion);
+            }
             accordion.replaceChildren();
             delete accordion.dataset.projectId;
           }
@@ -639,6 +648,12 @@
         row.setAttribute("aria-expanded", String(isMatch));
       }
     });
+
+    if (instantClosed.length) {
+      // Flush layout synchronously so scroll targets reflect final collapsed height
+      void els.worksList.offsetHeight;
+      instantClosed.forEach((acc) => acc.classList.remove("no-transition"));
+    }
 
     if (activeProject) {
       els.wptName.textContent = activeProject.name || "";
@@ -689,12 +704,12 @@
     }
   }
 
-  function selectProject(projectId, updateHash = false) {
+  function selectProject(projectId, updateHash = false, opts = {}) {
     const projects = (state.data && state.data.projects) || [];
     if (!projects.length) return;
     const found = projects.find((p) => p.id === projectId) || projects[0];
     state.activeProjectId = found.id;
-    syncWorksSelection(updateHash);
+    syncWorksSelection(updateHash, opts);
   }
 
   /* ===========================
