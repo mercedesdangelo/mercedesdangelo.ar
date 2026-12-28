@@ -807,6 +807,13 @@
       "urlLabel": "",
       "images": [
         {
+          "src": "assets/proyectos/materico/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Matérico — 04",
+          "avif": "assets/proyectos/materico/04.avif"
+        },
+        {
           "src": "assets/proyectos/materico/01.jpg",
           "width": 1400,
           "height": 876,
@@ -826,13 +833,6 @@
           "height": 876,
           "alt": "Matérico — 03",
           "avif": "assets/proyectos/materico/03.avif"
-        },
-        {
-          "src": "assets/proyectos/materico/04.jpg",
-          "width": 1400,
-          "height": 1750,
-          "alt": "Matérico — 04",
-          "avif": "assets/proyectos/materico/04.avif"
         }
       ]
     },
