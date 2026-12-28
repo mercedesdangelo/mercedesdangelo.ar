@@ -228,7 +228,7 @@
      =========================== */
 
   async function loadSiteData() {
-    const res = await fetch("content/site.json", { cache: "no-store" });
+    const res = await fetch(`content/site.json?v=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) {
       throw new Error(`No se pudo cargar content/site.json (${res.status})`);
     }

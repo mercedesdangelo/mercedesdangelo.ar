@@ -530,14 +530,48 @@
       state.sizeNotes.clear();
       setDirty(false);
       renderAll();
-      setStatus(
-        "¡Cambios publicados! Tu sitio mercedesdangelo.ar se actualizará automáticamente en ~1 minuto.",
-        "success"
-      );
+      waitForLiveDeploy(jsonText);
     } catch (err) {
       setStatus(`Error al publicar cambios: ${err.message}`, "error");
       updatePublishButton();
     }
+  }
+
+  async function waitForLiveDeploy(expectedJsonText) {
+    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    if (isLocal) {
+      setStatus(
+        "Commit subido a GitHub. Tu sitio mercedesdangelo.ar se actualizará automáticamente en ~1 minuto.",
+        "success"
+      );
+      return;
+    }
+
+    const expected = expectedJsonText.trim();
+    const maxAttempts = 24; // ~2 min total
+    setStatus("Commit subido a GitHub. Publicando en mercedesdangelo.ar (suele tardar ~45 seg)…", "info");
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      await new Promise((r) => window.setTimeout(r, 5000));
+      try {
+        const res = await fetch(`../${SITE_JSON_PATH}?v=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const liveText = (await res.text()).trim();
+          if (liveText === expected) {
+            setStatus("¡Listo! Tus cambios ya están online y visibles en mercedesdangelo.ar.", "success");
+            return;
+          }
+        }
+      } catch {
+        // Ignore transient network hiccups during polling
+      }
+      setStatus(`Publicando en mercedesdangelo.ar… (${attempt * 5} seg)`, "info");
+    }
+
+    setStatus(
+      "Commit guardado en GitHub correctamente. La actualización sigue propagándose — recargá mercedesdangelo.ar en unos minutos.",
+      "success"
+    );
   }
 
   function downloadSiteJson() {
