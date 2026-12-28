@@ -302,6 +302,10 @@ img {
   background: var(--placeholder-bg);
 }
 
+.work-figure-video {
+  position: relative;
+}
+
 .work-figure picture {
   display: block;
   width: 100%;
@@ -318,6 +322,38 @@ img {
 
 .work-figure img.is-loaded {
   opacity: 1;
+}
+
+.work-figure video {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0;
+  background: var(--placeholder-bg);
+}
+
+.video-sound-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  background: var(--pill-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--ink);
+  padding: 5px 8px 4px 8px;
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.video-sound-btn:hover {
+  opacity: 0.75;
 }
 
 /* ===========================

@@ -14,6 +14,8 @@
       copy: "Copiar",
       copied: "Copiado",
       closeContact: "Cerrar contacto",
+      soundOn: "Sonido",
+      soundOff: "Silenciar",
       loadError: "No se pudo cargar el contenido del sitio. Verificá que content/site.json esté disponible.",
       langSep: " / ",
     },
@@ -26,6 +28,8 @@
       copy: "Copy",
       copied: "Copied",
       closeContact: "Close contact",
+      soundOn: "Sound",
+      soundOff: "Mute",
       loadError: "Could not load site content. Please check that content/site.json is available.",
       langSep: " / ",
     },
@@ -485,10 +489,64 @@
      TRABAJOS RENDER & SELECTION
      =========================== */
 
+  function isVideoMedia(item) {
+    if (!item) return false;
+    if (item.mediaType === "video") return true;
+    return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(item.src || "");
+  }
+
+  function createVideoFigure(item) {
+    const t = UI_STRINGS[state.lang] || UI_STRINGS.es;
+    const figure = document.createElement("figure");
+    figure.className = "work-figure work-figure-video";
+
+    const video = document.createElement("video");
+    video.src = item.src;
+    video.autoplay = true;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.preload = "metadata";
+    if (item.width) video.width = item.width;
+    if (item.height) video.height = item.height;
+    if (item.alt) video.setAttribute("aria-label", item.alt);
+
+    video.addEventListener("loadeddata", () => {
+      video.play().catch(() => {});
+    });
+
+    const soundBtn = document.createElement("button");
+    soundBtn.type = "button";
+    soundBtn.className = "video-sound-btn";
+    soundBtn.textContent = t.soundOn;
+    soundBtn.setAttribute("aria-label", t.soundOn);
+    soundBtn.addEventListener("click", () => {
+      const curr = UI_STRINGS[state.lang] || UI_STRINGS.es;
+      video.muted = !video.muted;
+      const label = video.muted ? curr.soundOn : curr.soundOff;
+      soundBtn.textContent = label;
+      soundBtn.setAttribute("aria-label", label);
+      if (!video.muted) {
+        video.play().catch(() => {});
+      }
+    });
+
+    figure.append(video, soundBtn);
+    return figure;
+  }
+
   function renderProjectImages(container, project) {
     const frag = document.createDocumentFragment();
     const images = Array.isArray(project.images) ? project.images : [];
     images.forEach((imgData, idx) => {
+      if (isVideoMedia(imgData)) {
+        frag.appendChild(createVideoFigure(imgData));
+        return;
+      }
       const figure = document.createElement("figure");
       figure.className = "work-figure";
       figure.appendChild(

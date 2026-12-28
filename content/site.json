@@ -334,6 +334,114 @@
       "urlLabel": ""
     },
     {
+      "id": "deniro-naredo",
+      "name": "Deniro Naredo",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2026",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/deniro-naredo/01.jpg",
+          "width": 944,
+          "height": 1182,
+          "alt": "Deniro Naredo — 01",
+          "avif": "assets/proyectos/deniro-naredo/01.avif"
+        },
+        {
+          "mediaType": "video",
+          "src": "assets/proyectos/deniro-naredo/02.mp4",
+          "width": 720,
+          "height": 1280,
+          "alt": "Deniro Naredo — 02"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/03.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 03",
+          "avif": "assets/proyectos/deniro-naredo/03.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/04.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 04",
+          "avif": "assets/proyectos/deniro-naredo/04.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/05.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 05",
+          "avif": "assets/proyectos/deniro-naredo/05.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/06.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 06",
+          "avif": "assets/proyectos/deniro-naredo/06.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/07.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 07",
+          "avif": "assets/proyectos/deniro-naredo/07.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/08.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 08",
+          "avif": "assets/proyectos/deniro-naredo/08.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/09.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 09",
+          "avif": "assets/proyectos/deniro-naredo/09.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/10.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 10",
+          "avif": "assets/proyectos/deniro-naredo/10.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/11.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 11",
+          "avif": "assets/proyectos/deniro-naredo/11.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/12.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 12",
+          "avif": "assets/proyectos/deniro-naredo/12.avif"
+        },
+        {
+          "src": "assets/proyectos/deniro-naredo/13.jpg",
+          "width": 1080,
+          "height": 1920,
+          "alt": "Deniro Naredo — 13",
+          "avif": "assets/proyectos/deniro-naredo/13.avif"
+        }
+      ]
+    },
+    {
       "id": "belleza-y-felicidad",
       "name": "Belleza y Felicidad",
       "type": {

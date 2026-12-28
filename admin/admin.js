@@ -789,34 +789,103 @@
     els.projectList.replaceChildren(frag);
   }
 
+  function isVideoMedia(item) {
+    if (!item) return false;
+    if (item.mediaType === "video") return true;
+    return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(item.src || "");
+  }
+
+  function isVideoFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.startsWith("video/")) return true;
+    return /\.(mp4|webm|mov|m4v)$/i.test(file.name || "");
+  }
+
+  function readVideoMetadata(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement("video");
+      vid.preload = "metadata";
+      vid.muted = true;
+      const done = (w, h) => {
+        vid.removeAttribute("src");
+        vid.load();
+        resolve({ width: w || 0, height: h || 0, previewUrl: url });
+      };
+      vid.addEventListener("loadedmetadata", () => done(vid.videoWidth, vid.videoHeight), { once: true });
+      vid.addEventListener("error", () => done(0, 0), { once: true });
+      vid.src = url;
+    });
+  }
+
+  async function prepareVideoFile(file) {
+    const MAX_BYTES = 45 * 1024 * 1024;
+    if (file.size > MAX_BYTES) {
+      throw new Error(`El video "${file.name}" supera el límite de 45 MB (${formatKb(file.size)}). Comprimilo antes de subirlo.`);
+    }
+    const meta = await readVideoMetadata(file);
+    state.objectUrls.push(meta.previewUrl);
+    const base64 = await blobToBase64(file);
+    const match = (file.name || "").match(/\.(mp4|webm|mov|m4v)$/i);
+    const ext = match ? match[1].toLowerCase() : file.type === "video/webm" ? "webm" : "mp4";
+    return {
+      width: meta.width,
+      height: meta.height,
+      origSize: file.size,
+      mimeType: file.type || `video/${ext}`,
+      ext,
+      base64,
+      previewUrl: meta.previewUrl,
+    };
+  }
+
   function renderProjectImagesGrid(proj) {
     const images = proj.images || [];
     const frag = document.createDocumentFragment();
 
     images.forEach((imgData, idx) => {
+      const isVid = isVideoMedia(imgData);
       const card = document.createElement("div");
       card.className = "media-card";
 
       const thumbWrap = document.createElement("div");
       thumbWrap.className = "media-thumb-wrap";
 
-      const img = document.createElement("img");
-      img.src = resolvePreviewUrl(imgData.src);
-      img.alt = imgData.alt || "";
-      img.loading = "lazy";
-      thumbWrap.appendChild(img);
+      if (isVid) {
+        const video = document.createElement("video");
+        video.src = resolvePreviewUrl(imgData.src);
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.autoplay = true;
+        video.preload = "metadata";
+        video.setAttribute("muted", "");
+        video.setAttribute("playsinline", "");
+        thumbWrap.appendChild(video);
+
+        const typeBadge = document.createElement("span");
+        typeBadge.className = "media-type-badge";
+        typeBadge.textContent = "Video";
+        thumbWrap.appendChild(typeBadge);
+      } else {
+        const img = document.createElement("img");
+        img.src = resolvePreviewUrl(imgData.src);
+        img.alt = imgData.alt || "";
+        img.loading = "lazy";
+        thumbWrap.appendChild(img);
+      }
 
       if (state.pendingUploads.has(imgData.src)) {
         const badge = document.createElement("span");
         badge.className = "media-new-badge";
-        badge.textContent = "Nueva";
+        badge.textContent = isVid ? "Nuevo" : "Nueva";
         thumbWrap.appendChild(badge);
       }
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "media-remove-btn";
-      removeBtn.title = "Eliminar imagen";
+      removeBtn.title = isVid ? "Eliminar video" : "Eliminar imagen";
       removeBtn.innerHTML = "&times;";
       removeBtn.addEventListener("click", () => {
         scheduleImageRemoval(imgData);
@@ -914,32 +983,52 @@
     const proj = projects[state.selectedProjectIndex];
     if (!proj || !fileList.length) return;
 
-    const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+    const files = Array.from(fileList).filter((f) => f.type.startsWith("image/") || isVideoFile(f));
     if (!files.length) return;
 
-    setStatus(`Optimizando ${files.length} imagen(es) en alta calidad para ${proj.name}…`, "info");
+    setStatus(`Procesando ${files.length} archivo(s) para ${proj.name}…`, "info");
     if (!Array.isArray(proj.images)) proj.images = [];
 
     for (let i = 0; i < files.length; i += 1) {
       const file = files[i];
       try {
-        // High quality for Retina project display (maxWidth 1800px, quality 0.90)
-        const opt = await optimizeImageFile(file, { maxWidth: 1800, quality: 0.9 });
         const stamp = `${Date.now().toString(36)}-${i}`;
-        const src = `assets/proyectos/${proj.id}/${stamp}.${opt.ext}`;
+        if (isVideoFile(file)) {
+          setStatus(`Preparando video ${file.name} (${formatKb(file.size)})…`, "info");
+          const vid = await prepareVideoFile(file);
+          const src = `assets/proyectos/${proj.id}/${stamp}.${vid.ext}`;
+          state.pendingUploads.set(src, {
+            base64: vid.base64,
+            previewUrl: vid.previewUrl,
+            mimeType: vid.mimeType,
+          });
+          state.sizeNotes.set(src, `Video · ${formatKb(vid.origSize)}`);
+          const entry = {
+            mediaType: "video",
+            src,
+            alt: `${proj.name} — ${file.name.replace(/\.[^.]+$/, "")}`,
+          };
+          if (vid.width) entry.width = vid.width;
+          if (vid.height) entry.height = vid.height;
+          proj.images.push(entry);
+        } else {
+          // High quality for Retina project display (maxWidth 1800px, quality 0.90)
+          const opt = await optimizeImageFile(file, { maxWidth: 1800, quality: 0.9 });
+          const src = `assets/proyectos/${proj.id}/${stamp}.${opt.ext}`;
 
-        state.pendingUploads.set(src, {
-          base64: opt.base64,
-          previewUrl: opt.previewUrl,
-          mimeType: opt.mimeType,
-        });
-        state.sizeNotes.set(src, `${formatKb(opt.origSize)} → ${formatKb(opt.optSize)}`);
-        proj.images.push({
-          src,
-          width: opt.width,
-          height: opt.height,
-          alt: `${proj.name} — ${file.name.replace(/\.[^.]+$/, "")}`,
-        });
+          state.pendingUploads.set(src, {
+            base64: opt.base64,
+            previewUrl: opt.previewUrl,
+            mimeType: opt.mimeType,
+          });
+          state.sizeNotes.set(src, `${formatKb(opt.origSize)} → ${formatKb(opt.optSize)}`);
+          proj.images.push({
+            src,
+            width: opt.width,
+            height: opt.height,
+            alt: `${proj.name} — ${file.name.replace(/\.[^.]+$/, "")}`,
+          });
+        }
       } catch (err) {
         setStatus(`Error procesando ${file.name}: ${err.message}`, "error");
         return;
@@ -949,7 +1038,7 @@
     setDirty(true);
     renderProjectList();
     renderProjectImagesGrid(proj);
-    setStatus(`${files.length} imagen(es) agregada(s) a ${proj.name}. Recordá publicar los cambios.`, "success");
+    setStatus(`${files.length} archivo(s) agregado(s) a ${proj.name}. Recordá publicar los cambios.`, "success");
   }
 
   /* ===========================

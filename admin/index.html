@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin — Mercedes D'Angelo</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="admin.css?v=2">
+  <link rel="stylesheet" href="admin.css?v=3">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -178,10 +178,10 @@
             <span class="muted-text">Identificador (URL): <code id="projIdPreview"></code></span>
           </div>
 
-          <div id="projectDropZone" class="drop-zone drop-zone-sm" tabindex="0" role="button" aria-label="Agregar imágenes al proyecto">
-            <input type="file" id="projectFileInput" accept="image/*" multiple hidden>
-            <p><strong>+ Agregar imágenes al proyecto</strong> — Clic o arrastrar aquí</p>
-            <span class="muted-text">Se recomiendan archivos de 1200–1800px de ancho para máxima nitidez en pantallas Retina.</span>
+          <div id="projectDropZone" class="drop-zone drop-zone-sm" tabindex="0" role="button" aria-label="Agregar imágenes o videos al proyecto">
+            <input type="file" id="projectFileInput" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
+            <p><strong>+ Agregar imágenes o videos al proyecto</strong> — Clic o arrastrar aquí</p>
+            <span class="muted-text">Imágenes (se optimizan a WebP, ideal 1200–1800px) o videos (MP4/WebM/MOV, ideal &le; 25 MB para GitHub).</span>
           </div>
 
           <div id="projectImagesGrid" class="media-grid media-grid-sm"></div>
@@ -500,6 +500,6 @@
     </section>
   </main>
 
-  <script src="admin.js?v=3" defer></script>
+  <script src="admin.js?v=4" defer></script>
 </body>
 </html>
