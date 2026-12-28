@@ -980,39 +980,164 @@
       "urlLabel": "",
       "images": [
         {
-          "src": "assets/proyectos/olivia/01.jpg",
+          "src": "assets/proyectos/olivia/v2-01.jpg",
           "width": 1400,
           "height": 1750,
           "alt": "Olivia — 01",
-          "avif": "assets/proyectos/olivia/01.avif"
+          "avif": "assets/proyectos/olivia/v2-01.avif"
         },
         {
-          "src": "assets/proyectos/olivia/02.jpg",
+          "src": "assets/proyectos/olivia/v2-02.jpg",
           "width": 1400,
           "height": 1398,
           "alt": "Olivia — 02",
-          "avif": "assets/proyectos/olivia/02.avif"
+          "avif": "assets/proyectos/olivia/v2-02.avif"
         },
         {
-          "src": "assets/proyectos/olivia/03.jpg",
+          "src": "assets/proyectos/olivia/v2-03.jpg",
           "width": 1400,
           "height": 1750,
           "alt": "Olivia — 03",
-          "avif": "assets/proyectos/olivia/03.avif"
+          "avif": "assets/proyectos/olivia/v2-03.avif"
         },
         {
-          "src": "assets/proyectos/olivia/04.jpg",
+          "src": "assets/proyectos/olivia/v2-04.jpg",
           "width": 1400,
           "height": 1750,
           "alt": "Olivia — 04",
-          "avif": "assets/proyectos/olivia/04.avif"
+          "avif": "assets/proyectos/olivia/v2-04.avif"
         },
         {
-          "src": "assets/proyectos/olivia/05.jpg",
+          "src": "assets/proyectos/olivia/v2-05.jpg",
           "width": 1400,
-          "height": 468,
+          "height": 702,
           "alt": "Olivia — 05",
-          "avif": "assets/proyectos/olivia/05.avif"
+          "avif": "assets/proyectos/olivia/v2-05.avif"
+        },
+        {
+          "src": "assets/proyectos/olivia/v2-06.jpg",
+          "width": 1400,
+          "height": 1408,
+          "alt": "Olivia — 06",
+          "avif": "assets/proyectos/olivia/v2-06.avif"
+        }
+      ]
+    },
+    {
+      "id": "nahuel-vecino",
+      "name": "Nahuel Vecino",
+      "type": {
+        "es": "Editorial",
+        "en": "Editorial"
+      },
+      "year": "2024",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/nahuel-vecino/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Nahuel Vecino — 01",
+          "avif": "assets/proyectos/nahuel-vecino/01.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Nahuel Vecino — 02",
+          "avif": "assets/proyectos/nahuel-vecino/02.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/03.jpg",
+          "width": 1400,
+          "height": 2488,
+          "alt": "Nahuel Vecino — 03",
+          "avif": "assets/proyectos/nahuel-vecino/03.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Nahuel Vecino — 04",
+          "avif": "assets/proyectos/nahuel-vecino/04.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/05.jpg",
+          "width": 1400,
+          "height": 2488,
+          "alt": "Nahuel Vecino — 05",
+          "avif": "assets/proyectos/nahuel-vecino/05.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/06.jpg",
+          "width": 1400,
+          "height": 2488,
+          "alt": "Nahuel Vecino — 06",
+          "avif": "assets/proyectos/nahuel-vecino/06.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/07.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Nahuel Vecino — 07",
+          "avif": "assets/proyectos/nahuel-vecino/07.avif"
+        },
+        {
+          "src": "assets/proyectos/nahuel-vecino/08.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Nahuel Vecino — 08",
+          "avif": "assets/proyectos/nahuel-vecino/08.avif"
+        }
+      ]
+    },
+    {
+      "id": "martin-mercante",
+      "name": "Martín Mercante",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2024",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/martin-mercante/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Martín Mercante — 01",
+          "avif": "assets/proyectos/martin-mercante/01.avif"
+        },
+        {
+          "src": "assets/proyectos/martin-mercante/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Martín Mercante — 02",
+          "avif": "assets/proyectos/martin-mercante/02.avif"
+        },
+        {
+          "src": "assets/proyectos/martin-mercante/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Martín Mercante — 03",
+          "avif": "assets/proyectos/martin-mercante/03.avif"
+        },
+        {
+          "src": "assets/proyectos/martin-mercante/04.jpg",
+          "width": 1400,
+          "height": 4668,
+          "alt": "Martín Mercante — 04",
+          "avif": "assets/proyectos/martin-mercante/04.avif"
         }
       ]
     },
@@ -1103,6 +1228,58 @@
           "height": 1750,
           "alt": "Ana Cerutti — 04",
           "avif": "assets/proyectos/ana-cerutti/04.avif"
+        }
+      ]
+    },
+    {
+      "id": "ce-mira",
+      "name": "Ce Mira",
+      "type": {
+        "es": "Packaging",
+        "en": "Packaging"
+      },
+      "year": "2020",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/ce-mira/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ce Mira — 01",
+          "avif": "assets/proyectos/ce-mira/01.avif"
+        },
+        {
+          "src": "assets/proyectos/ce-mira/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ce Mira — 02",
+          "avif": "assets/proyectos/ce-mira/02.avif"
+        },
+        {
+          "src": "assets/proyectos/ce-mira/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ce Mira — 03",
+          "avif": "assets/proyectos/ce-mira/03.avif"
+        },
+        {
+          "src": "assets/proyectos/ce-mira/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ce Mira — 04",
+          "avif": "assets/proyectos/ce-mira/04.avif"
+        },
+        {
+          "src": "assets/proyectos/ce-mira/05.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ce Mira — 05",
+          "avif": "assets/proyectos/ce-mira/05.avif"
         }
       ]
     }
