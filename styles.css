@@ -179,7 +179,7 @@ img {
 .work-row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(56px, max-content);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 96px;
   gap: 12px;
   padding: 0 0 6px 0;
   text-align: left;
@@ -234,7 +234,7 @@ img {
   top: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(56px, max-content);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 96px;
   gap: 12px;
   padding: var(--page-pad);
   background: var(--bg);
@@ -640,7 +640,7 @@ img {
   }
 
   .work-row {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(46px, max-content);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 84px;
     gap: 12px;
     padding: 6px 0;
     font-size: 16px;
