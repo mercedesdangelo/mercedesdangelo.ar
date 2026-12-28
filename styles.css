@@ -179,7 +179,7 @@ img {
 .work-row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 62px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(56px, max-content);
   gap: 12px;
   padding: 0 0 6px 0;
   text-align: left;
@@ -214,6 +214,7 @@ img {
 .work-col-year {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .work-accordion {
@@ -233,7 +234,7 @@ img {
   top: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 62px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(56px, max-content);
   gap: 12px;
   padding: var(--page-pad);
   background: var(--bg);
@@ -253,6 +254,7 @@ img {
 .wpt-year {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .work-description {
@@ -638,7 +640,7 @@ img {
   }
 
   .work-row {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 46px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(46px, max-content);
     gap: 12px;
     padding: 6px 0;
     font-size: 16px;

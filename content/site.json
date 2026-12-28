@@ -246,10 +246,11 @@
       },
       "images": [
         {
-          "src": "assets/proyectos/hay/my7rrrax-0.webp",
-          "width": 1800,
-          "height": 2250,
-          "alt": "HAY — PM_SelecDocs-01"
+          "src": "assets/proyectos/hay/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "HAY — 01",
+          "avif": "assets/proyectos/hay/01.avif"
         },
         {
           "src": "assets/proyectos/hay/02.jpg",
@@ -331,6 +332,72 @@
       ],
       "url": "",
       "urlLabel": ""
+    },
+    {
+      "id": "belleza-y-felicidad",
+      "name": "Belleza y Felicidad",
+      "type": {
+        "es": "Ilustración",
+        "en": "Illustration"
+      },
+      "year": "2025–2026",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 01",
+          "avif": "assets/proyectos/belleza-y-felicidad/01.avif"
+        },
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 02",
+          "avif": "assets/proyectos/belleza-y-felicidad/02.avif"
+        },
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 03",
+          "avif": "assets/proyectos/belleza-y-felicidad/03.avif"
+        },
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 04",
+          "avif": "assets/proyectos/belleza-y-felicidad/04.avif"
+        },
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/05.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 05",
+          "avif": "assets/proyectos/belleza-y-felicidad/05.avif"
+        },
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/06.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 06",
+          "avif": "assets/proyectos/belleza-y-felicidad/06.avif"
+        },
+        {
+          "src": "assets/proyectos/belleza-y-felicidad/07.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Belleza y Felicidad — 07",
+          "avif": "assets/proyectos/belleza-y-felicidad/07.avif"
+        }
+      ]
     },
     {
       "id": "cora",
@@ -503,6 +570,311 @@
       "urlLabel": ""
     },
     {
+      "id": "essentia",
+      "name": "Essentia",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/essentia/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 01",
+          "avif": "assets/proyectos/essentia/01.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 02",
+          "avif": "assets/proyectos/essentia/02.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 03",
+          "avif": "assets/proyectos/essentia/03.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 04",
+          "avif": "assets/proyectos/essentia/04.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/05.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 05",
+          "avif": "assets/proyectos/essentia/05.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/06.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 06",
+          "avif": "assets/proyectos/essentia/06.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/07.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 07",
+          "avif": "assets/proyectos/essentia/07.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/08.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 08",
+          "avif": "assets/proyectos/essentia/08.avif"
+        },
+        {
+          "src": "assets/proyectos/essentia/09.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Essentia — 09",
+          "avif": "assets/proyectos/essentia/09.avif"
+        }
+      ]
+    },
+    {
+      "id": "gentilmente",
+      "name": "Gentilmente",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/gentilmente/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Gentilmente — 01",
+          "avif": "assets/proyectos/gentilmente/01.avif"
+        },
+        {
+          "src": "assets/proyectos/gentilmente/02.jpg",
+          "width": 1400,
+          "height": 2338,
+          "alt": "Gentilmente — 02",
+          "avif": "assets/proyectos/gentilmente/02.avif"
+        },
+        {
+          "src": "assets/proyectos/gentilmente/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Gentilmente — 03",
+          "avif": "assets/proyectos/gentilmente/03.avif"
+        },
+        {
+          "src": "assets/proyectos/gentilmente/04.jpg",
+          "width": 1400,
+          "height": 2338,
+          "alt": "Gentilmente — 04",
+          "avif": "assets/proyectos/gentilmente/04.avif"
+        },
+        {
+          "src": "assets/proyectos/gentilmente/05.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Gentilmente — 05",
+          "avif": "assets/proyectos/gentilmente/05.avif"
+        },
+        {
+          "src": "assets/proyectos/gentilmente/06.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Gentilmente — 06",
+          "avif": "assets/proyectos/gentilmente/06.avif"
+        }
+      ]
+    },
+    {
+      "id": "casa-bec",
+      "name": "Casa Bec",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/casa-bec/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Casa Bec — 01",
+          "avif": "assets/proyectos/casa-bec/01.avif"
+        },
+        {
+          "src": "assets/proyectos/casa-bec/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Casa Bec — 02",
+          "avif": "assets/proyectos/casa-bec/02.avif"
+        },
+        {
+          "src": "assets/proyectos/casa-bec/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Casa Bec — 03",
+          "avif": "assets/proyectos/casa-bec/03.avif"
+        },
+        {
+          "src": "assets/proyectos/casa-bec/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Casa Bec — 04",
+          "avif": "assets/proyectos/casa-bec/04.avif"
+        }
+      ]
+    },
+    {
+      "id": "damasco",
+      "name": "Damasco",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/damasco/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Damasco — 01",
+          "avif": "assets/proyectos/damasco/01.avif"
+        },
+        {
+          "src": "assets/proyectos/damasco/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Damasco — 02",
+          "avif": "assets/proyectos/damasco/02.avif"
+        },
+        {
+          "src": "assets/proyectos/damasco/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Damasco — 03",
+          "avif": "assets/proyectos/damasco/03.avif"
+        }
+      ]
+    },
+    {
+      "id": "materico",
+      "name": "Matérico",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/materico/01.jpg",
+          "width": 1400,
+          "height": 876,
+          "alt": "Matérico — 01",
+          "avif": "assets/proyectos/materico/01.avif"
+        },
+        {
+          "src": "assets/proyectos/materico/02.jpg",
+          "width": 1400,
+          "height": 3222,
+          "alt": "Matérico — 02",
+          "avif": "assets/proyectos/materico/02.avif"
+        },
+        {
+          "src": "assets/proyectos/materico/03.jpg",
+          "width": 1400,
+          "height": 876,
+          "alt": "Matérico — 03",
+          "avif": "assets/proyectos/materico/03.avif"
+        },
+        {
+          "src": "assets/proyectos/materico/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Matérico — 04",
+          "avif": "assets/proyectos/materico/04.avif"
+        }
+      ]
+    },
+    {
+      "id": "mansa",
+      "name": "Mansa",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2025",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/mansa/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Mansa — 01",
+          "avif": "assets/proyectos/mansa/01.avif"
+        },
+        {
+          "src": "assets/proyectos/mansa/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Mansa — 02",
+          "avif": "assets/proyectos/mansa/02.avif"
+        },
+        {
+          "src": "assets/proyectos/mansa/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Mansa — 03",
+          "avif": "assets/proyectos/mansa/03.avif"
+        }
+      ]
+    },
+    {
       "id": "grazzia",
       "name": "Grazzia",
       "type": {
@@ -591,6 +963,148 @@
       ],
       "url": "",
       "urlLabel": ""
+    },
+    {
+      "id": "olivia",
+      "name": "Olivia",
+      "type": {
+        "es": "Identidad, Packaging",
+        "en": "Identity, Packaging"
+      },
+      "year": "2024",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/olivia/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Olivia — 01",
+          "avif": "assets/proyectos/olivia/01.avif"
+        },
+        {
+          "src": "assets/proyectos/olivia/02.jpg",
+          "width": 1400,
+          "height": 1398,
+          "alt": "Olivia — 02",
+          "avif": "assets/proyectos/olivia/02.avif"
+        },
+        {
+          "src": "assets/proyectos/olivia/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Olivia — 03",
+          "avif": "assets/proyectos/olivia/03.avif"
+        },
+        {
+          "src": "assets/proyectos/olivia/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Olivia — 04",
+          "avif": "assets/proyectos/olivia/04.avif"
+        },
+        {
+          "src": "assets/proyectos/olivia/05.jpg",
+          "width": 1400,
+          "height": 468,
+          "alt": "Olivia — 05",
+          "avif": "assets/proyectos/olivia/05.avif"
+        }
+      ]
+    },
+    {
+      "id": "amador",
+      "name": "Amador",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2023",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/amador/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Amador — 01",
+          "avif": "assets/proyectos/amador/01.avif"
+        },
+        {
+          "src": "assets/proyectos/amador/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Amador — 02",
+          "avif": "assets/proyectos/amador/02.avif"
+        },
+        {
+          "src": "assets/proyectos/amador/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Amador — 03",
+          "avif": "assets/proyectos/amador/03.avif"
+        },
+        {
+          "src": "assets/proyectos/amador/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Amador — 04",
+          "avif": "assets/proyectos/amador/04.avif"
+        }
+      ]
+    },
+    {
+      "id": "ana-cerutti",
+      "name": "Ana Cerutti",
+      "type": {
+        "es": "Identidad",
+        "en": "Identity"
+      },
+      "year": "2023",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "url": "",
+      "urlLabel": "",
+      "images": [
+        {
+          "src": "assets/proyectos/ana-cerutti/01.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ana Cerutti — 01",
+          "avif": "assets/proyectos/ana-cerutti/01.avif"
+        },
+        {
+          "src": "assets/proyectos/ana-cerutti/02.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ana Cerutti — 02",
+          "avif": "assets/proyectos/ana-cerutti/02.avif"
+        },
+        {
+          "src": "assets/proyectos/ana-cerutti/03.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ana Cerutti — 03",
+          "avif": "assets/proyectos/ana-cerutti/03.avif"
+        },
+        {
+          "src": "assets/proyectos/ana-cerutti/04.jpg",
+          "width": 1400,
+          "height": 1750,
+          "alt": "Ana Cerutti — 04",
+          "avif": "assets/proyectos/ana-cerutti/04.avif"
+        }
+      ]
     }
   ],
   "info": {
