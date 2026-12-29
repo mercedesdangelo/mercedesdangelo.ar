@@ -1474,5 +1474,331 @@
     "propertyId": "571777653",
     "oauthClientId": "967419159548-finjanlsla5fvh4itqu6l834f0ia979u.apps.googleusercontent.com",
     "dashboardUrl": "https://analytics.google.com/"
+  },
+  "cv": {
+    "header": {
+      "name": "Mercedes D’Angelo",
+      "location": "Bs As, Argentina",
+      "birthdate": "07/03/1995",
+      "phone": "+549 114 973 5276",
+      "email": "dangelomercedes@gmail.com",
+      "socials": "@estudio_pm_estudio / @hay_ediciones_hay"
+    },
+    "profile": {
+      "title": {
+        "es": "Mercedes D’Angelo",
+        "en": "Mercedes D’Angelo"
+      },
+      "subtitle": {
+        "es": "(1995) Buenos Aires, Argentina",
+        "en": "(1995) Buenos Aires, Argentina"
+      },
+      "bio": {
+        "es": "Soy egresada de Diseño Gráfico en la Universidad de Buenos Aires y trabajo de manera independiente en la dirección, gestión y diseño de proyectos visuales. Desde 2022 soy docente adjunta en la Universidad Torcuato Di Tella, donde dicto la materia Diseño y gestión cultural junto a Laura Escobar. Ese mismo año fundé HAY:, un proyecto editorial que cruza investigación, cocina y diseño, pensando el alimento como un punto de encuentro.",
+        "en": "I graduated in Graphic Design from the University of Buenos Aires (UBA) and work independently in the direction, management, and design of visual projects. Since 2022, I have been an adjunct professor at Universidad Torcuato Di Tella, where I teach Design and Cultural Management alongside Laura Escobar. That same year I founded HAY:, an editorial project intersecting research, cooking, and design, approaching food as a meeting point."
+      }
+    },
+    "sections": [
+      {
+        "id": "formacion-academica",
+        "column": "left",
+        "title": {
+          "es": "Formación Académica",
+          "en": "Academic Education"
+        },
+        "items": [
+          {
+            "year": {
+              "es": "2013–2020",
+              "en": "2013–2020"
+            },
+            "text": {
+              "es": "Diseño Gráfico, Facultad de Arquitectura, Diseño y Urbanismo (FADU/UBA)",
+              "en": "Graphic Design, Faculty of Architecture, Design and Urbanism (FADU/UBA)"
+            }
+          },
+          {
+            "year": {
+              "es": "2015",
+              "en": "2015"
+            },
+            "text": {
+              "es": "Licenciatura en Curaduría y Gestión de Arte, Universidad Nacional de las Artes (UNA)",
+              "en": "Bachelor’s Degree in Curatorship and Art Management, National University of the Arts (UNA)"
+            }
+          },
+          {
+            "year": {
+              "es": "2008–2012",
+              "en": "2008–2012"
+            },
+            "text": {
+              "es": "Bachiller especializado en Lenguas Extranjeras, I.E.S. en Lenguas Vivas «Juan Ramón Fernández»",
+              "en": "High School Diploma in Foreign Languages, I.E.S. en Lenguas Vivas «Juan Ramón Fernández»"
+            }
+          }
+        ]
+      },
+      {
+        "id": "formacion-alternativa",
+        "column": "left",
+        "title": {
+          "es": "Formación Alternativa",
+          "en": "Alternative Education"
+        },
+        "items": [
+          {
+            "year": {
+              "es": "2023",
+              "en": "2023"
+            },
+            "text": {
+              "es": "Sin destino aparte (SDA)",
+              "en": "Sin destino aparte (SDA)"
+            }
+          },
+          {
+            "year": {
+              "es": "2020",
+              "en": "2020"
+            },
+            "text": {
+              "es": "Especialización En realidad superada (UR)",
+              "en": "Specialization En realidad superada (UR)"
+            }
+          },
+          {
+            "year": {
+              "es": "2019",
+              "en": "2019"
+            },
+            "text": {
+              "es": "Producción y clínica de obra junto a Dani Basso; Taller teórico-práctico Fábrica junto a Julián Galay",
+              "en": "Art production and critique with Dani Basso; Theoretical-practical workshop Fábrica with Julián Galay"
+            }
+          },
+          {
+            "year": {
+              "es": "2017",
+              "en": "2017"
+            },
+            "text": {
+              "es": "Leer para diseñar (LPD), a cargo de Diego Valiña; Taller de escritura junto a Cecilia Pavón",
+              "en": "Leer para diseñar (LPD), led by Diego Valiña; Writing workshop with Cecilia Pavón"
+            }
+          }
+        ]
+      },
+      {
+        "id": "docencia",
+        "column": "left",
+        "title": {
+          "es": "Docencia",
+          "en": "Teaching"
+        },
+        "items": [
+          {
+            "year": {
+              "es": "2023–Actual",
+              "en": "2023–Present"
+            },
+            "text": {
+              "es": "Adjunta en Diseño y gestión cultural (titular Laura Escobar), Licenciatura en Diseño, Universidad Torcuato Di Tella",
+              "en": "Adjunct Professor in Design and Cultural Management (Chair Laura Escobar), B.A. in Design, Universidad Torcuato Di Tella"
+            }
+          },
+          {
+            "year": {
+              "es": "2023–2024",
+              "en": "2023–2024"
+            },
+            "text": {
+              "es": "Docente en Teoría y metodología del diseño (titular Marta Almeida), Licenciatura en Diseño, Universidad Torcuato Di Tella",
+              "en": "Professor in Design Theory and Methodology (Chair Marta Almeida), B.A. in Design, Universidad Torcuato Di Tella"
+            }
+          }
+        ]
+      },
+      {
+        "id": "exhibiciones",
+        "column": "left",
+        "title": {
+          "es": "Exhibiciones",
+          "en": "Exhibitions"
+        },
+        "items": [
+          {
+            "year": {
+              "es": "2026",
+              "en": "2026"
+            },
+            "text": {
+              "es": "Solo show Lo que veo, lo que como, Sala del Plata (curaduría de Florencia Rocha)",
+              "en": "Solo show Lo que veo, lo que como, Sala del Plata (curated by Florencia Rocha)"
+            }
+          },
+          {
+            "year": {
+              "es": "2025–2026",
+              "en": "2025–2026"
+            },
+            "text": {
+              "es": "Participación en feria editorial Libro Comestible con el proyecto HAY:, Ciudad de México",
+              "en": "Participation in Libro Comestible art book fair with HAY:, Mexico City"
+            }
+          },
+          {
+            "year": {
+              "es": "2020",
+              "en": "2020"
+            },
+            "text": {
+              "es": "Participación en Feria Migra con el colectivo Funcionamiento Nocturno",
+              "en": "Participation in Feria Migra with the collective Funcionamiento Nocturno"
+            }
+          }
+        ]
+      },
+      {
+        "id": "experiencia-laboral",
+        "column": "right",
+        "title": {
+          "es": "Experiencia Laboral",
+          "en": "Work Experience"
+        },
+        "items": [
+          {
+            "year": {
+              "es": "2023–Actual",
+              "en": "2023–Present"
+            },
+            "text": {
+              "es": "Dirección y fundación de PM, oficina de diseño gráfico, desarrollo de identidad y creatividad",
+              "en": "Direction and founding of PM, graphic design office focused on identity development and creativity"
+            }
+          },
+          {
+            "year": {
+              "es": "2022–Actual",
+              "en": "2022–Present"
+            },
+            "text": {
+              "es": "Fundación y coordinación del proyecto editorial HAY:",
+              "en": "Founding and coordination of the editorial project HAY:"
+            }
+          },
+          {
+            "year": {
+              "es": "2026",
+              "en": "2026"
+            },
+            "text": {
+              "es": "Identidad para BRAVA Arquitectura · Identidad para Damasco Dining Studio · Diseño de piezas gráficas para Belleza y Felicidad en arteBA",
+              "en": "Identity for BRAVA Arquitectura · Identity for Damasco Dining Studio · Graphic pieces for Belleza y Felicidad at arteBA"
+            }
+          },
+          {
+            "year": {
+              "es": "2025",
+              "en": "2025"
+            },
+            "text": {
+              "es": "Diseño web para SDA · Diseño de piezas gráficas para Belleza y Felicidad en arteBA · Diseño web para Guillermina Lynch · Diseño web para Martín Mercante · Identidad y web para Espacio Cerámica · Identidad para MUTUO Arquitectura · Identidad y packaging para Gentilmente (CDMX) · Identidad para Casa Bec · Identidad para Mansa Estudio",
+              "en": "Web design for SDA · Graphic pieces for Belleza y Felicidad at arteBA · Web design for Guillermina Lynch · Web design for Martín Mercante · Identity and web for Espacio Cerámica · Identity for MUTUO Arquitectura · Identity and packaging for Gentilmente (CDMX) · Identity for Casa Bec · Identity for Mansa Estudio"
+            }
+          },
+          {
+            "year": {
+              "es": "2024",
+              "en": "2024"
+            },
+            "text": {
+              "es": "Diseñadora senior en estudio Baauhs",
+              "en": "Senior designer at Baauhs studio"
+            }
+          },
+          {
+            "year": {
+              "es": "2023",
+              "en": "2023"
+            },
+            "text": {
+              "es": "Diseño y dirección creativa para CORA Café · Diseño y dirección creativa para Casa Nueza · Identidad para SDA (dirigido por Larisa Zmud)",
+              "en": "Design and creative direction for CORA Café · Design and creative direction for Casa Nueza · Identity for SDA (directed by Larisa Zmud)"
+            }
+          },
+          {
+            "year": {
+              "es": "2021–2022",
+              "en": "2021–2022"
+            },
+            "text": {
+              "es": "Project Manager en Marketing y Comunicación en Fondeadora (CDMX) · Creativa y Project Manager en FUTURA (CDMX) · Identidad para Amador Cantina",
+              "en": "Project Manager in Marketing and Communication at Fondeadora (CDMX) · Creative and Project Manager at FUTURA (CDMX) · Identity for Amador Cantina"
+            }
+          },
+          {
+            "year": {
+              "es": "2020",
+              "en": "2020"
+            },
+            "text": {
+              "es": "Fundación de NOS, estudio de diseño a cargo de la identidad visual de Casa Nueza, La Fuerte Kombucha e Idear Home · Diseño editorial en Mansalva · Creativa en FUTURA · Producción de BLOP Festival en Buenos Aires junto a FUTURA y Fondeadora · Edición del cortometraje Persona 5 (dir. Ulises Conti), presentado en el Festival de Cine FICUNAM (CDMX) · Integrante del colectivo artístico Funcionamiento Nocturno",
+              "en": "Founding of NOS, design studio responsible for the visual identity of Casa Nueza, La Fuerte Kombucha, and Idear Home · Editorial design at Mansalva · Creative at FUTURA · Production of BLOP Festival in Buenos Aires with FUTURA and Fondeadora · Editing of the short film Persona 5 (dir. Ulises Conti), screened at FICUNAM Film Festival (CDMX) · Member of the art collective Funcionamiento Nocturno"
+            }
+          },
+          {
+            "year": {
+              "es": "2019",
+              "en": "2019"
+            },
+            "text": {
+              "es": "Diseño gráfico y producción de El Canto Errante de Ulises Conti para la Bienal de Performance · Diseño de póster junto a Estudio FODA para Grandes son los desiertos (dir. Sacha Amaral, competencia BAFICI) · Diseño de póster junto a Estudio FODA para Persona 5 (dir. Ulises Conti, competencia Festival de Cine de Mar del Plata) · Arte de tapa para el vinilo Museo primitivo de Marcelo Alzetta · Diseño junto a Estudio FODA para el relanzamiento de Ce.Mira · Diseño editorial en Mansalva · Integrante del colectivo artístico Funcionamiento Nocturno",
+              "en": "Graphic design and production of El Canto Errante by Ulises Conti for the Performance Biennial · Poster design with Estudio FODA for Grandes son los desiertos (dir. Sacha Amaral, BAFICI competition) · Poster design with Estudio FODA for Persona 5 (dir. Ulises Conti, Mar del Plata Film Festival competition) · Cover art for the vinyl Museo primitivo by Marcelo Alzetta · Design with Estudio FODA for the relaunch of Ce.Mira · Editorial design at Mansalva · Member of the art collective Funcionamiento Nocturno"
+            }
+          },
+          {
+            "year": {
+              "es": "2018",
+              "en": "2018"
+            },
+            "text": {
+              "es": "Diseño gráfico y producción del álbum Los efímeros de Ulises Conti junto a Flau Records (Japón) · Diseño escenográfico, realización y montaje para la gira Los efímeros en Japón (octubre) · Identidad visual, conceptual y coordinación de los talleres Cómo comunican los objetos (dictados por Cecilia Miranda en Enseres Estudio)",
+              "en": "Graphic design and production of the album Los efímeros by Ulises Conti with Flau Records (Japan) · Set design, fabrication, and installation for the Los efímeros tour in Japan (October) · Visual and conceptual identity and coordination of the workshops Cómo comunican los objetos (led by Cecilia Miranda at Enseres Estudio)"
+            }
+          },
+          {
+            "year": {
+              "es": "2017",
+              "en": "2017"
+            },
+            "text": {
+              "es": "Diseño gráfico y producción del álbum 1234,8 de Ulises Conti · Identidad visual, conceptual y coordinación de los talleres Cómo comunican los objetos (Enseres Estudio) · Contenido para redes sociales en Enseres Bazar",
+              "en": "Graphic design and production of the album 1234,8 by Ulises Conti · Visual and conceptual identity and coordination of the workshops Cómo comunican los objetos (Enseres Estudio) · Social media content at Enseres Bazar"
+            }
+          },
+          {
+            "year": {
+              "es": "2016",
+              "en": "2016"
+            },
+            "text": {
+              "es": "Producción artística en Surmenage de Sergio de Loof, Centro Cultural Recoleta · Diseño gráfico y asesoramiento visual para Ulises Conti, Mambo Cultural, radio online La Otra, Prácticas Compartidas y el proyecto F.R.A.C. del Centro de Investigaciones Artísticas (C.I.A.)",
+              "en": "Artistic production for Surmenage by Sergio de Loof, Centro Cultural Recoleta · Graphic design and visual consulting for Ulises Conti, Mambo Cultural, online radio La Otra, Prácticas Compartidas, and the F.R.A.C. project at Centro de Investigaciones Artísticas (C.I.A.)"
+            }
+          },
+          {
+            "year": {
+              "es": "2014–2016",
+              "en": "2014–2016"
+            },
+            "text": {
+              "es": "Producción artística, gestión de eventos culturales, diseño gráfico y asesoramiento visual en Mambo Cultural · Producción, musicalización y locución semanal en Mambo Radial",
+              "en": "Artistic production, cultural event management, graphic design, and visual consulting at Mambo Cultural · Weekly production, music curation, and hosting at Mambo Radial"
+            }
+          }
+        ]
+      }
+    ]
   }
 }

@@ -647,6 +647,53 @@ textarea {
 }
 
 /* ===========================
+   CV EDITOR
+   =========================== */
+
+.cv-admin-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cv-section-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cv-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cv-entry-editor {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cv-entry-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cv-entry-controls {
+  display: flex;
+  gap: 4px;
+}
+
+/* ===========================
    ANALYTICS
    =========================== */
 

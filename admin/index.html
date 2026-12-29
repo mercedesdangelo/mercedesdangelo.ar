@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin — Mercedes D'Angelo</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -84,6 +84,9 @@
       </button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="textos">
         Textos (Landing e Info)
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="cv">
+        CV
       </button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="contacto">
         Contacto
@@ -332,6 +335,85 @@
       </div>
     </section>
 
+    <!-- TAB: CV -->
+    <section id="tab-cv" class="tab-panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Curriculum Vitae (CV)</h2>
+          <p class="muted-text">Editá tus datos, bio y secciones en español e inglés. Los botones de PDF descargan al instante la versión actual (incluso antes de publicar).</p>
+        </div>
+        <div class="cv-admin-header-actions">
+          <button type="button" id="downloadCvEsBtn" class="btn btn-primary">Descargar PDF (ES) &#8595;</button>
+          <button type="button" id="downloadCvEnBtn" class="btn btn-ghost">Descargar PDF (EN) &#8595;</button>
+        </div>
+      </div>
+
+      <div class="card form-stack">
+        <h3>Datos de encabezado y contacto</h3>
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Nombre</span>
+            <input type="text" id="cvName">
+          </label>
+          <label class="field">
+            <span>Ubicación</span>
+            <input type="text" id="cvLocation">
+          </label>
+          <label class="field">
+            <span>Fecha de nacimiento</span>
+            <input type="text" id="cvBirthdate">
+          </label>
+        </div>
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Teléfono</span>
+            <input type="text" id="cvPhone">
+          </label>
+          <label class="field">
+            <span>Mail</span>
+            <input type="email" id="cvEmail">
+          </label>
+          <label class="field">
+            <span>RRSS</span>
+            <input type="text" id="cvSocials">
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Título de perfil (ES)</span>
+            <input type="text" id="cvProfileTitleEs">
+          </label>
+          <label class="field">
+            <span>Profile title (EN)</span>
+            <input type="text" id="cvProfileTitleEn">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Subtítulo (ES)</span>
+            <input type="text" id="cvProfileSubtitleEs">
+          </label>
+          <label class="field">
+            <span>Subtitle (EN)</span>
+            <input type="text" id="cvProfileSubtitleEn">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Bio del CV (Español)</span>
+            <textarea id="cvProfileBioEs" rows="4"></textarea>
+          </label>
+          <label class="field">
+            <span>CV Bio (English)</span>
+            <textarea id="cvProfileBioEn" rows="4"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div id="cvSectionsContainer" class="form-stack"></div>
+    </section>
+
     <!-- TAB: CONTACTO -->
     <section id="tab-contacto" class="tab-panel" role="tabpanel" hidden>
       <div class="panel-header">
@@ -500,6 +582,7 @@
     </section>
   </main>
 
-  <script src="admin.js?v=4" defer></script>
+  <script src="../cv-pdf.js?v=1" defer></script>
+  <script src="admin.js?v=5" defer></script>
 </body>
 </html>

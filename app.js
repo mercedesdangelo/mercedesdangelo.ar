@@ -8,9 +8,14 @@
     es: {
       works: "Trabajos",
       info: "Info",
+      cv: "CV",
       contact: "Contacto",
       instagram: "Instagram",
       mail: "Mail",
+      phone: "Teléfono",
+      socials: "RRSS",
+      downloadCv: "Descargar PDF",
+      generatingPdf: "Generando PDF…",
       copy: "Copiar",
       copied: "Copiado",
       closeContact: "Cerrar contacto",
@@ -22,9 +27,14 @@
     en: {
       works: "Works",
       info: "Info",
+      cv: "CV",
       contact: "Contact",
       instagram: "Instagram",
       mail: "Email",
+      phone: "Phone",
+      socials: "Socials",
+      downloadCv: "Download PDF",
+      generatingPdf: "Generating PDF…",
       copy: "Copy",
       copied: "Copied",
       closeContact: "Close contact",
@@ -65,6 +75,9 @@
     viewLanding: document.getElementById("viewLanding"),
     viewTrabajos: document.getElementById("viewTrabajos"),
     viewInfo: document.getElementById("viewInfo"),
+    viewCv: document.getElementById("viewCv"),
+    cvZoneLeft: document.getElementById("cvZoneLeft"),
+    cvZoneRight: document.getElementById("cvZoneRight"),
     landingAbout: document.getElementById("landingAbout"),
     landingTrack: document.getElementById("landingTrack"),
     worksList: document.getElementById("worksList"),
@@ -97,6 +110,7 @@
     navHomeFull: document.getElementById("navHomeFull"),
     navTrabajos: document.getElementById("navTrabajos"),
     navInfo: document.getElementById("navInfo"),
+    navCv: document.getElementById("navCv"),
     navContacto: document.getElementById("navContacto"),
     navLang: document.getElementById("navLang"),
     langEs: document.getElementById("langEs"),
@@ -172,6 +186,9 @@
     if (section === "info") {
       return { view: "info", projectId: null };
     }
+    if (section === "cv") {
+      return { view: "cv", projectId: null };
+    }
     return { view: "landing", projectId: null };
   }
 
@@ -216,6 +233,8 @@
       pagePath = projectId ? `/trabajos/${projectId}` : "/trabajos";
     } else if (viewName === "info") {
       pagePath = "/info";
+    } else if (viewName === "cv") {
+      pagePath = "/cv";
     }
     if (state.lastTrackedPath === pagePath) return;
     state.lastTrackedPath = pagePath;
@@ -276,6 +295,7 @@
 
     els.navTrabajos.textContent = t.works;
     els.navInfo.textContent = t.info;
+    els.navCv.textContent = t.cv;
     els.navContacto.textContent = t.contact;
     els.navInstagram.textContent = t.instagram;
 
@@ -806,6 +826,153 @@
   }
 
   /* ===========================
+     CV RENDER (14-COLUMN GRID, MATCHES INFO)
+     =========================== */
+
+  function renderCvSection(sec) {
+    const article = document.createElement("article");
+    article.className = "cv-block";
+
+    const h2 = document.createElement("h2");
+    h2.className = "cv-heading";
+    h2.textContent = getText(sec.title);
+    article.appendChild(h2);
+
+    const list = document.createElement("div");
+    list.className = "cv-list";
+
+    (Array.isArray(sec.items) ? sec.items : []).forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "cv-entry";
+
+      const yr = document.createElement("div");
+      yr.className = "cv-year";
+      yr.textContent = getText(item.year);
+
+      const txt = document.createElement("div");
+      txt.className = "cv-entry-text";
+      txt.textContent = getText(item.text);
+
+      row.append(yr, txt);
+      list.appendChild(row);
+    });
+
+    article.appendChild(list);
+    return article;
+  }
+
+  function renderCv(data) {
+    const cv = data.cv;
+    const t = UI_STRINGS[state.lang] || UI_STRINGS.es;
+    if (!cv) {
+      els.cvZoneLeft.replaceChildren();
+      els.cvZoneRight.replaceChildren();
+      return;
+    }
+
+    const leftFrag = document.createDocumentFragment();
+    const rightFrag = document.createDocumentFragment();
+
+    // Profile & contact block at top of left column
+    const h = cv.header || {};
+    const p = cv.profile || {};
+    const intro = document.createElement("article");
+    intro.className = "cv-block";
+
+    const heading = document.createElement("h2");
+    heading.className = "cv-heading";
+    heading.textContent = getText(p.title) || h.name || "Mercedes D’Angelo";
+    intro.appendChild(heading);
+
+    const meta = document.createElement("div");
+    meta.className = "cv-meta";
+    if (h.location) {
+      const d = document.createElement("div");
+      d.textContent = h.location;
+      meta.appendChild(d);
+    }
+    if (h.birthdate) {
+      const d = document.createElement("div");
+      d.textContent = h.birthdate;
+      meta.appendChild(d);
+    }
+    if (h.phone) {
+      const d = document.createElement("div");
+      d.textContent = `${t.phone}: ${h.phone}`;
+      meta.appendChild(d);
+    }
+    if (h.email) {
+      const d = document.createElement("div");
+      d.textContent = `${t.mail}: `;
+      const a = document.createElement("a");
+      a.href = `mailto:${h.email}`;
+      a.textContent = h.email;
+      d.appendChild(a);
+      meta.appendChild(d);
+    }
+    if (h.socials) {
+      const d = document.createElement("div");
+      d.textContent = `${t.socials}: ${h.socials}`;
+      meta.appendChild(d);
+    }
+    intro.appendChild(meta);
+
+    const subtitle = getText(p.subtitle);
+    if (subtitle) {
+      const subEl = document.createElement("p");
+      subEl.className = "cv-subtitle";
+      subEl.textContent = subtitle;
+      intro.appendChild(subEl);
+    }
+
+    const bio = getText(p.bio);
+    if (bio) {
+      const bioEl = document.createElement("p");
+      bioEl.className = "cv-bio";
+      bioEl.textContent = bio;
+      intro.appendChild(bioEl);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "cv-actions";
+    const dlBtn = document.createElement("button");
+    dlBtn.type = "button";
+    dlBtn.id = "cvDownloadBtn";
+    dlBtn.className = "cv-download-btn";
+    dlBtn.textContent = `${t.downloadCv} ↓`;
+    dlBtn.addEventListener("click", async () => {
+      if (!window.PMCvPdf) return;
+      dlBtn.disabled = true;
+      dlBtn.textContent = t.generatingPdf;
+      try {
+        await window.PMCvPdf.download(state.data.cv, state.lang);
+      } catch (err) {
+        console.error("CV PDF error:", err);
+      } finally {
+        const curr = UI_STRINGS[state.lang] || UI_STRINGS.es;
+        dlBtn.disabled = false;
+        dlBtn.textContent = `${curr.downloadCv} ↓`;
+      }
+    });
+    actions.appendChild(dlBtn);
+    intro.appendChild(actions);
+
+    leftFrag.appendChild(intro);
+
+    (Array.isArray(cv.sections) ? cv.sections : []).forEach((sec) => {
+      const block = renderCvSection(sec);
+      if (sec.column === "right") {
+        rightFrag.appendChild(block);
+      } else {
+        leftFrag.appendChild(block);
+      }
+    });
+
+    els.cvZoneLeft.replaceChildren(leftFrag);
+    els.cvZoneRight.replaceChildren(rightFrag);
+  }
+
+  /* ===========================
      LANGUAGE SWITCH
      =========================== */
 
@@ -823,6 +990,7 @@
     renderWorksList(state.data);
     syncWorksSelection(false, { resetScroll: false });
     renderInfo(state.data);
+    renderCv(state.data);
   }
 
   /* ===========================
@@ -835,6 +1003,7 @@
       { el: els.navHome, key: "landing" },
       { el: els.navTrabajos, key: "trabajos" },
       { el: els.navInfo, key: "info" },
+      { el: els.navCv, key: "cv" },
       { el: els.navContacto, key: "contacto" },
     ];
 
@@ -877,10 +1046,12 @@
     els.viewLanding.hidden = viewName !== "landing";
     els.viewTrabajos.hidden = viewName !== "trabajos";
     els.viewInfo.hidden = viewName !== "info";
+    els.viewCv.hidden = viewName !== "cv";
 
     els.viewLanding.classList.toggle("is-active", viewName === "landing");
     els.viewTrabajos.classList.toggle("is-active", viewName === "trabajos");
     els.viewInfo.classList.toggle("is-active", viewName === "info");
+    els.viewCv.classList.toggle("is-active", viewName === "cv");
 
     if (viewName === "trabajos") {
       if (isMobile()) {
@@ -907,6 +1078,10 @@
       window.scrollTo(0, 0);
       if (updateHash) setHash("info", false);
       trackPageView("info");
+    } else if (viewName === "cv") {
+      window.scrollTo(0, 0);
+      if (updateHash) setHash("cv", false);
+      trackPageView("cv");
     } else {
       if (updateHash) setHash("", false);
       trackPageView("landing");
@@ -929,6 +1104,11 @@
     els.navInfo.addEventListener("click", () => {
       closeContact();
       switchView("info");
+    });
+
+    els.navCv.addEventListener("click", () => {
+      closeContact();
+      switchView("cv");
     });
 
     els.navContacto.addEventListener("click", () => {
@@ -1006,6 +1186,7 @@
       renderLandingGallery(data);
       renderWorksList(data);
       renderInfo(data);
+      renderCv(data);
 
       const initial = parseHash();
       switchView(initial.view, { projectId: initial.projectId, updateHash: false });

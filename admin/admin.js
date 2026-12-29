@@ -105,6 +105,21 @@
     gaPropertyId: document.getElementById("gaPropertyId"),
     gaOAuthClientId: document.getElementById("gaOAuthClientId"),
     gaDashboardUrl: document.getElementById("gaDashboardUrl"),
+    downloadCvEsBtn: document.getElementById("downloadCvEsBtn"),
+    downloadCvEnBtn: document.getElementById("downloadCvEnBtn"),
+    cvName: document.getElementById("cvName"),
+    cvLocation: document.getElementById("cvLocation"),
+    cvBirthdate: document.getElementById("cvBirthdate"),
+    cvPhone: document.getElementById("cvPhone"),
+    cvEmail: document.getElementById("cvEmail"),
+    cvSocials: document.getElementById("cvSocials"),
+    cvProfileTitleEs: document.getElementById("cvProfileTitleEs"),
+    cvProfileTitleEn: document.getElementById("cvProfileTitleEn"),
+    cvProfileSubtitleEs: document.getElementById("cvProfileSubtitleEs"),
+    cvProfileSubtitleEn: document.getElementById("cvProfileSubtitleEn"),
+    cvProfileBioEs: document.getElementById("cvProfileBioEs"),
+    cvProfileBioEn: document.getElementById("cvProfileBioEn"),
+    cvSectionsContainer: document.getElementById("cvSectionsContainer"),
   };
 
   /* ===========================
@@ -1351,12 +1366,260 @@
     tokenClient.requestAccessToken({ prompt: "consent" });
   }
 
+  /* ===========================
+     RENDER: CV EDITOR
+     =========================== */
+
+  function ensureCv() {
+    if (!state.data) return {};
+    if (!state.data.cv || typeof state.data.cv !== "object") {
+      state.data.cv = { header: {}, profile: {}, sections: [] };
+    }
+    if (!state.data.cv.header) state.data.cv.header = {};
+    if (!state.data.cv.profile) state.data.cv.profile = {};
+    if (!Array.isArray(state.data.cv.sections)) state.data.cv.sections = [];
+    return state.data.cv;
+  }
+
+  function renderCvSections() {
+    const cv = ensureCv();
+    const frag = document.createDocumentFragment();
+
+    cv.sections.forEach((sec) => {
+      const card = document.createElement("div");
+      card.className = "card cv-section-card";
+
+      const header = document.createElement("div");
+      header.className = "cv-section-header";
+
+      const titleLabel = document.createElement("h3");
+      titleLabel.textContent = getLocalized(sec.title, "es") || "Sección";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn btn-xs";
+      addBtn.textContent = "+ Agregar ítem";
+      addBtn.addEventListener("click", () => {
+        if (!Array.isArray(sec.items)) sec.items = [];
+        sec.items.unshift({
+          year: { es: String(new Date().getFullYear()), en: String(new Date().getFullYear()) },
+          text: { es: "", en: "" },
+        });
+        setDirty(true);
+        renderCvSections();
+      });
+
+      header.append(titleLabel, addBtn);
+      card.appendChild(header);
+
+      const titleGrid = document.createElement("div");
+      titleGrid.className = "form-grid-2";
+
+      const tEsLabel = document.createElement("label");
+      tEsLabel.className = "field";
+      const tEsSpan = document.createElement("span");
+      tEsSpan.textContent = "Título de la sección (ES)";
+      const tEsInput = document.createElement("input");
+      tEsInput.type = "text";
+      tEsInput.value = getLocalized(sec.title, "es");
+      tEsInput.addEventListener("input", () => {
+        ensureLocalized(sec, "title").es = tEsInput.value;
+        titleLabel.textContent = tEsInput.value || "Sección";
+        setDirty(true);
+      });
+      tEsLabel.append(tEsSpan, tEsInput);
+
+      const tEnLabel = document.createElement("label");
+      tEnLabel.className = "field";
+      const tEnSpan = document.createElement("span");
+      tEnSpan.textContent = "Section title (EN)";
+      const tEnInput = document.createElement("input");
+      tEnInput.type = "text";
+      tEnInput.value = getLocalized(sec.title, "en");
+      tEnInput.addEventListener("input", () => {
+        ensureLocalized(sec, "title").en = tEnInput.value;
+        setDirty(true);
+      });
+      tEnLabel.append(tEnSpan, tEnInput);
+
+      titleGrid.append(tEsLabel, tEnLabel);
+      card.appendChild(titleGrid);
+
+      const items = Array.isArray(sec.items) ? sec.items : [];
+      items.forEach((item, idx) => {
+        const box = document.createElement("div");
+        box.className = "cv-entry-editor";
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "cv-entry-toolbar";
+
+        const idxLabel = document.createElement("span");
+        idxLabel.className = "muted-text";
+        idxLabel.textContent = `#${idx + 1}`;
+
+        const controls = document.createElement("div");
+        controls.className = "cv-entry-controls";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "btn btn-xs";
+        upBtn.title = "Subir";
+        upBtn.innerHTML = "&uarr;";
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener("click", () => {
+          [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+          setDirty(true);
+          renderCvSections();
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "btn btn-xs";
+        downBtn.title = "Bajar";
+        downBtn.innerHTML = "&darr;";
+        downBtn.disabled = idx === items.length - 1;
+        downBtn.addEventListener("click", () => {
+          [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]];
+          setDirty(true);
+          renderCvSections();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger-ghost btn-xs";
+        delBtn.title = "Eliminar ítem";
+        delBtn.innerHTML = "&times;";
+        delBtn.addEventListener("click", () => {
+          if (!window.confirm("¿Eliminar este ítem del CV?")) return;
+          items.splice(idx, 1);
+          setDirty(true);
+          renderCvSections();
+        });
+
+        controls.append(upBtn, downBtn, delBtn);
+        toolbar.append(idxLabel, controls);
+        box.appendChild(toolbar);
+
+        const yrGrid = document.createElement("div");
+        yrGrid.className = "form-grid-2";
+
+        const yEsLabel = document.createElement("label");
+        yEsLabel.className = "field";
+        const yEsSpan = document.createElement("span");
+        yEsSpan.textContent = "Año / Período (ES)";
+        const yEsInput = document.createElement("input");
+        yEsInput.type = "text";
+        yEsInput.value = getLocalized(item.year, "es");
+        yEsInput.addEventListener("input", () => {
+          ensureLocalized(item, "year").es = yEsInput.value;
+          setDirty(true);
+        });
+        yEsLabel.append(yEsSpan, yEsInput);
+
+        const yEnLabel = document.createElement("label");
+        yEnLabel.className = "field";
+        const yEnSpan = document.createElement("span");
+        yEnSpan.textContent = "Year / Period (EN)";
+        const yEnInput = document.createElement("input");
+        yEnInput.type = "text";
+        yEnInput.value = getLocalized(item.year, "en");
+        yEnInput.addEventListener("input", () => {
+          ensureLocalized(item, "year").en = yEnInput.value;
+          setDirty(true);
+        });
+        yEnLabel.append(yEnSpan, yEnInput);
+
+        yrGrid.append(yEsLabel, yEnLabel);
+        box.appendChild(yrGrid);
+
+        const txtGrid = document.createElement("div");
+        txtGrid.className = "form-grid-2";
+
+        const xEsLabel = document.createElement("label");
+        xEsLabel.className = "field";
+        const xEsSpan = document.createElement("span");
+        xEsSpan.textContent = "Descripción (ES)";
+        const xEsInput = document.createElement("textarea");
+        xEsInput.rows = 3;
+        xEsInput.value = getLocalized(item.text, "es");
+        xEsInput.addEventListener("input", () => {
+          ensureLocalized(item, "text").es = xEsInput.value;
+          setDirty(true);
+        });
+        xEsLabel.append(xEsSpan, xEsInput);
+
+        const xEnLabel = document.createElement("label");
+        xEnLabel.className = "field";
+        const xEnSpan = document.createElement("span");
+        xEnSpan.textContent = "Description (EN)";
+        const xEnInput = document.createElement("textarea");
+        xEnInput.rows = 3;
+        xEnInput.value = getLocalized(item.text, "en");
+        xEnInput.addEventListener("input", () => {
+          ensureLocalized(item, "text").en = xEnInput.value;
+          setDirty(true);
+        });
+        xEnLabel.append(xEnSpan, xEnInput);
+
+        txtGrid.append(xEsLabel, xEnLabel);
+        box.appendChild(txtGrid);
+
+        card.appendChild(box);
+      });
+
+      frag.appendChild(card);
+    });
+
+    els.cvSectionsContainer.replaceChildren(frag);
+  }
+
+  function renderCvEditor() {
+    if (!state.data) return;
+    const cv = ensureCv();
+    const h = cv.header || {};
+    const p = cv.profile || {};
+
+    els.cvName.value = h.name || "";
+    els.cvLocation.value = h.location || "";
+    els.cvBirthdate.value = h.birthdate || "";
+    els.cvPhone.value = h.phone || "";
+    els.cvEmail.value = h.email || "";
+    els.cvSocials.value = h.socials || "";
+
+    els.cvProfileTitleEs.value = getLocalized(p.title, "es");
+    els.cvProfileTitleEn.value = getLocalized(p.title, "en");
+    els.cvProfileSubtitleEs.value = getLocalized(p.subtitle, "es");
+    els.cvProfileSubtitleEn.value = getLocalized(p.subtitle, "en");
+    els.cvProfileBioEs.value = getLocalized(p.bio, "es");
+    els.cvProfileBioEn.value = getLocalized(p.bio, "en");
+
+    renderCvSections();
+  }
+
+  async function triggerCvPdfDownload(lang, btn) {
+    if (!state.data || !window.PMCvPdf) return;
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Generando PDF…";
+    setStatus(`Generando CV en PDF (${lang.toUpperCase()})…`, "info");
+    try {
+      await window.PMCvPdf.download(state.data.cv, lang);
+      setStatus(`PDF del CV (${lang.toUpperCase()}) generado correctamente.`, "success");
+    } catch (err) {
+      setStatus(`Error al generar el PDF: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
   function renderAll() {
     if (!state.data) return;
     renderCovers();
     renderProjectList();
     renderProjectEditor();
     renderTextos();
+    renderCvEditor();
     renderContacto();
     renderAnalyticsConfig();
   }
@@ -1597,6 +1860,38 @@
       ensureObj(ensureObj(ensureObj(state.data, "info"), "services"), "items").en = splitLines(els.infoServItemsEn.value);
       setDirty(true);
     });
+
+    // CV
+    const bindCvHeader = (el, key) => {
+      el.addEventListener("input", () => {
+        if (!state.data) return;
+        ensureCv().header[key] = el.value;
+        setDirty(true);
+      });
+    };
+    bindCvHeader(els.cvName, "name");
+    bindCvHeader(els.cvLocation, "location");
+    bindCvHeader(els.cvBirthdate, "birthdate");
+    bindCvHeader(els.cvPhone, "phone");
+    bindCvHeader(els.cvEmail, "email");
+    bindCvHeader(els.cvSocials, "socials");
+
+    const bindCvProfile = (el, key, lang) => {
+      el.addEventListener("input", () => {
+        if (!state.data) return;
+        ensureLocalized(ensureCv().profile, key)[lang] = el.value;
+        setDirty(true);
+      });
+    };
+    bindCvProfile(els.cvProfileTitleEs, "title", "es");
+    bindCvProfile(els.cvProfileTitleEn, "title", "en");
+    bindCvProfile(els.cvProfileSubtitleEs, "subtitle", "es");
+    bindCvProfile(els.cvProfileSubtitleEn, "subtitle", "en");
+    bindCvProfile(els.cvProfileBioEs, "bio", "es");
+    bindCvProfile(els.cvProfileBioEn, "bio", "en");
+
+    els.downloadCvEsBtn.addEventListener("click", () => triggerCvPdfDownload("es", els.downloadCvEsBtn));
+    els.downloadCvEnBtn.addEventListener("click", () => triggerCvPdfDownload("en", els.downloadCvEnBtn));
 
     // Contacto
     els.contactEmailInput.addEventListener("input", () => {
