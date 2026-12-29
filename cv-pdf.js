@@ -38,9 +38,13 @@
     return String(val);
   }
 
+  function stripMarkdownLinks(str) {
+    return String(str || "").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1");
+  }
+
   // Normalize typographic characters unsupported by PDF Helvetica WinAnsiEncoding
   function sanitizeWinAnsi(str) {
-    return String(str || "")
+    return stripMarkdownLinks(str)
       .replace(/[\u2018\u2019]/g, "'")
       .replace(/[\u201C\u201D]/g, '"')
       .replace(/\u2013/g, "-")
@@ -185,7 +189,28 @@
     }
 
     if (h.socials) {
-      doc.text(`${isEn ? "Socials" : "RRSS"}: ${sanitizeWinAnsi(h.socials)}`, marginX, y);
+      const label = `${isEn ? "Socials" : "RRSS"}: `;
+      let curX = marginX;
+      doc.text(label, curX, y);
+      curX += doc.getTextWidth(label);
+      const raw = String(h.socials);
+      const re = /@([a-zA-Z0-9._]+)/g;
+      let last = 0;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        if (m.index > last) {
+          const seg = sanitizeWinAnsi(raw.slice(last, m.index));
+          doc.text(seg, curX, y);
+          curX += doc.getTextWidth(seg);
+        }
+        const handle = sanitizeWinAnsi(m[0]);
+        doc.textWithLink(handle, curX, y, { url: `https://www.instagram.com/${m[1]}/` });
+        curX += doc.getTextWidth(handle);
+        last = re.lastIndex;
+      }
+      if (last < raw.length) {
+        doc.text(sanitizeWinAnsi(raw.slice(last)), curX, y);
+      }
       y += 4.4;
     }
 

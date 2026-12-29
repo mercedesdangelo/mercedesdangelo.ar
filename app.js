@@ -829,6 +829,53 @@
      CV RENDER (14-COLUMN GRID, MATCHES INFO)
      =========================== */
 
+  function appendInlineLinks(container, text, linkClass = "cv-inline-link") {
+    const str = String(text || "");
+    const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/gi;
+    let lastIndex = 0;
+    let match;
+    while ((match = re.exec(str)) !== null) {
+      if (match.index > lastIndex) {
+        container.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+      }
+      const a = document.createElement("a");
+      a.className = linkClass;
+      a.href = match[2];
+      a.textContent = match[1];
+      if (!/^mailto:/i.test(match[2])) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      container.appendChild(a);
+      lastIndex = re.lastIndex;
+    }
+    if (lastIndex < str.length) {
+      container.appendChild(document.createTextNode(str.slice(lastIndex)));
+    }
+  }
+
+  function appendSocialLinks(container, socialsText) {
+    const str = String(socialsText || "");
+    const re = /@([a-zA-Z0-9._]+)/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = re.exec(str)) !== null) {
+      if (match.index > lastIndex) {
+        container.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+      }
+      const a = document.createElement("a");
+      a.href = `https://www.instagram.com/${match[1]}/`;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = match[0];
+      container.appendChild(a);
+      lastIndex = re.lastIndex;
+    }
+    if (lastIndex < str.length) {
+      container.appendChild(document.createTextNode(str.slice(lastIndex)));
+    }
+  }
+
   function renderCvSection(sec) {
     const article = document.createElement("article");
     article.className = "cv-block";
@@ -851,7 +898,7 @@
 
       const txt = document.createElement("div");
       txt.className = "cv-entry-text";
-      txt.textContent = getText(item.text);
+      appendInlineLinks(txt, getText(item.text), "cv-inline-link");
 
       row.append(yr, txt);
       list.appendChild(row);
@@ -912,7 +959,8 @@
     }
     if (h.socials) {
       const d = document.createElement("div");
-      d.textContent = `${t.socials}: ${h.socials}`;
+      d.textContent = `${t.socials}: `;
+      appendSocialLinks(d, h.socials);
       meta.appendChild(d);
     }
     intro.appendChild(meta);

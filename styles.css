@@ -542,6 +542,15 @@ img {
   color: var(--ink);
 }
 
+.cv-inline-link {
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.cv-inline-link:hover {
+  color: var(--ink);
+}
+
 /* ===========================
    CONTACT DRAWER
    =========================== */
